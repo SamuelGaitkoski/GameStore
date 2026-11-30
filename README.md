@@ -341,6 +341,35 @@ To run the app without a debug session (breakpoints are ignored, and it starts a
 
 Because the profile has `launchBrowser` set to `true`, a browser opens on the app's URL when it starts.
 
+## Calling the API with REST Client (games.http)
+
+The browser isn't the best way to interact with the API. It only sends `GET` requests from the address bar, so you can't easily send a `POST`, `PUT` or `DELETE` with a JSON body.
+
+Instead, the project has a **`games.http`** file (`GameStore.Api/games.http`). The **REST Client** extension lets you write HTTP requests in this file and send them right from VS Code:
+
+```http
+GET http://localhost:5277/
+```
+
+How to use it:
+
+1. Start the app (`F5`, `Ctrl+F5` or `dotnet run`).
+2. Open `games.http`. A **Send Request** link appears above each request.
+3. Click **Send Request** (or press `Cmd+Alt+R`, `Ctrl+Alt+R` on Windows/Linux). The response, with its status, headers and body, opens in a panel beside the file.
+
+To put several requests in one file, separate them with a line starting with `###`. Requests can include headers and a JSON body:
+
+```http
+GET http://localhost:5277/games
+
+###
+
+POST http://localhost:5277/games
+Content-Type: application/json
+
+{ "name": "Street Fighter II", "genre": "Fighting", "price": 19.99 }
+```
+
 ## Configuration (appsettings.json)
 
 The `appsettings` files hold the app's **configuration**: settings that can change from one environment to another (development, staging, production) without changing code. Examples are log levels, allowed hosts and, later in the course, the database connection string.
