@@ -93,6 +93,7 @@ Common status codes:
 | --- | --- |
 | `200 OK` | The request worked, and the body has the result |
 | `201 Created` | A new resource was created (after a `POST`) |
+| `204 No Content` | The request worked, and there's nothing to return in the body (common after `PUT` and `DELETE`) |
 | `400 Bad Request` | The request was invalid, like missing or wrong data |
 | `404 Not Found` | The resource doesn't exist, like `/games/999` |
 | `500 Internal Server Error` | Something went wrong on the server |
@@ -131,6 +132,21 @@ Location: https://gamestore.com/games/1
 
 - The **`Location` header** with the URI of the new resource (`/games/1`), so the client knows where to find it
 - The **created resource in the body**, including the `id` the server assigned to it
+
+Example: updating a game. `PUT` puts the **id in the URI** (`/games/1`) and the **updated data as JSON in the body**:
+
+```http
+PUT https://gamestore.com/games/1
+Content-Type: application/json
+
+{ "name": "Street Fighter II Turbo", "genre": "Fighting", "price": 9.99 }
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+**`204 No Content`** means the update worked, and the server has nothing to send back in the body. The client already has the data it sent. `DELETE /games/1` usually returns `204 No Content` too.
 
 ### HTTP methods
 
