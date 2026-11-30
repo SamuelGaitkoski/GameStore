@@ -399,6 +399,15 @@ public class GameDto
 }
 ```
 
+A positional record doesn't need **curly braces** to declare its properties. The parameters in parentheses become the properties, and the declaration ends with a semicolon (`;`). Braces are only needed to add extra members, like methods or additional properties:
+
+```csharp
+public record class GameDto(int Id, string Name)
+{
+    public string DisplayName => $"#{Id} {Name}";
+}
+```
+
 The record does all of this in one line, and it also compares two records by their values: two `GameDto`s with the same data are equal.
 
 ### Property types
