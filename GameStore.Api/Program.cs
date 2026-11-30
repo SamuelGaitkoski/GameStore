@@ -24,6 +24,8 @@ List<GameDto> games = [
         new DateOnly(2022, 9, 27))
 ];
 
+app.MapGet("games", () => games);
+
 app.MapGet("/", () => "Hello World!");
 
 app.Run();
