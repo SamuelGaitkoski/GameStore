@@ -586,6 +586,22 @@ Each endpoint is mapped in a single statement with three parts:
 - **The route:** the URL pattern, like `"/"` or `"/games/{id}"`
 - **The handler:** a function (here a lambda, `() => ...`) that runs when a request matches and returns the response
 
+Minimal APIs are **very easy to write and use**. For example, one line returns all the games from the in-memory list:
+
+```csharp
+app.MapGet("games", () => games);
+```
+
+A `GET /games` request now returns the list as JSON:
+
+```json
+[
+  { "id": 1, "name": "Street Fighter II", "genre": "Fighting", "price": 19.99, "releaseDate": "1992-07-15" },
+  { "id": 2, "name": "Final Fantasy XIV", "genre": "Roleplaying", "price": 59.99, "releaseDate": "2010-09-30" },
+  { "id": 3, "name": "FIFA 23", "genre": "Sports", "price": 69.99, "releaseDate": "2022-09-27" }
+]
+```
+
 ASP.NET Core takes care of the rest: it reads route values and the JSON body into the handler's parameters, and turns the return value into the response (plain text for a `string`, JSON for an object like `GameDto`).
 
 The traditional alternative is **controllers** (ASP.NET Core MVC): classes that inherit from `ControllerBase`, with one method per endpoint and attributes like `[HttpGet]` and `[Route]`. Minimal APIs are simpler, with less code and ceremony, so they're a good fit for small, focused APIs like this one. This course uses Minimal APIs.
