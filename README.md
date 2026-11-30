@@ -355,7 +355,15 @@ How to use it:
 
 1. Start the app (`F5`, `Ctrl+F5` or `dotnet run`).
 2. Open `games.http`. A **Send Request** link appears above each request.
-3. Click **Send Request** (or press `Cmd+Alt+R`, `Ctrl+Alt+R` on Windows/Linux). The response, with its status, headers and body, opens in a panel beside the file.
+3. Send the request in any of these ways:
+   - Click the **Send Request** link above the request.
+   - Right-click on the line with the HTTP method (like `GET`) and choose **Send Request**.
+   - Put the cursor on the request and press `Cmd+Alt+R` on macOS (`Ctrl+Alt+R` on Windows/Linux).
+   - Run **Rest Client: Send Request** from the Command Palette.
+
+   The response, with its status, headers and body, opens in a panel beside the file.
+
+This is a much better way to interact with the API than the browser: every request is saved in the file, any HTTP method works, and the full response is shown.
 
 To put several requests in one file, separate them with a line starting with `###`. Requests can include headers and a JSON body:
 
