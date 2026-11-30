@@ -347,6 +347,8 @@ The API needs a way to represent the resources it manages, **games** in this cas
 
 A **DTO** (**Data Transfer Object**) is an object that carries data between processes or applications. It encapsulates data in a simple, standardized format that can be easily transmitted across the different layers of an application, or across different applications. In a REST API, DTOs define the **contract** with clients: the shape of the JSON the API sends and receives.
 
+The DTOs live in a `Dtos` folder. Naming it **`Contracts`** instead is also totally fine and common, because a DTO can be considered a **contract between the client and the server**: it represents the shared agreement about how the data will be transferred and used.
+
 `Dtos/GameDto.cs` defines the properties of a game:
 
 ```csharp
