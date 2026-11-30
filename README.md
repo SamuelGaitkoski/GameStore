@@ -341,6 +341,43 @@ To run the app without a debug session (breakpoints are ignored, and it starts a
 
 The `http` and `https` profiles have `launchBrowser` set to `false`, so no browser opens when the app starts. The API is called with REST Client instead (see `games.http`). Set it to `true` if you want a browser to open on the app's URL.
 
+## DTOs (Data Transfer Objects)
+
+The API needs a way to represent the resources it manages, **games** in this case. For that it uses **DTOs**.
+
+A **DTO** (**Data Transfer Object**) is an object that carries data between processes or applications. It encapsulates data in a simple, standardized format that can be easily transmitted across the different layers of an application, or across different applications. In a REST API, DTOs define the **contract** with clients: the shape of the JSON the API sends and receives.
+
+`Dtos/GameDto.cs` defines the properties of a game:
+
+```csharp
+namespace GameStore.Api.Dtos;
+
+public record class GameDto(
+    int Id,
+    string Name,
+    string Genre,
+    decimal Price,
+    DateOnly ReleaseDate);
+```
+
+| Property | Type | Example |
+| --- | --- | --- |
+| `Id` | `int` | `1` |
+| `Name` | `string` | `"Street Fighter II"` |
+| `Genre` | `string` | `"Fighting"` |
+| `Price` | `decimal` | `19.99` |
+| `ReleaseDate` | `DateOnly` | `1992-07-15` |
+
+- **`record class`:** a class meant for holding data. Records are **immutable** by default (values can't change after creation) and compare by their values, which fits a DTO that just carries data.
+- **Positional syntax:** the parameters in parentheses become the record's properties, so there's no need to write each property by hand.
+- **`decimal`** is used for money because it's exact, unlike `double`. **`DateOnly`** stores just a date, with no time.
+
+When the API returns a `GameDto`, ASP.NET Core turns it into JSON automatically:
+
+```json
+{ "id": 1, "name": "Street Fighter II", "genre": "Fighting", "price": 19.99, "releaseDate": "1992-07-15" }
+```
+
 ## Calling the API with REST Client (games.http)
 
 The browser isn't the best way to interact with the API. It only sends `GET` requests from the address bar, so you can't easily send a `POST`, `PUT` or `DELETE` with a JSON body.
