@@ -408,7 +408,7 @@ public record class GameDto(int Id, string Name)
 }
 ```
 
-The record does all of this in one line, and it also compares two records by their values: two `GameDto`s with the same data are equal.
+Compared to the standard class above, the record does everything in one declaration, and it also compares two records by their values: two `GameDto`s with the same data are equal.
 
 ### Property types
 
