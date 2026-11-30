@@ -162,7 +162,14 @@ To run the app without a debug session (breakpoints are ignored, and it starts a
 - **Solution Explorer:** right-click the `GameStore.Api` project and choose **Debug > Start without Debugging**. (**Debug > Start New Instance** starts it with debugging instead.)
 - **Shortcut:** `Ctrl+F5` (same on macOS).
 - **Menu bar:** **Run > Run Without Debugging**.
-- **CLI:** `dotnet run` in the `GameStore.Api` folder.
+- **CLI:** in the terminal, go into the project folder and run it:
+
+  ```bash
+  cd GameStore.Api
+  dotnet run
+  ```
+
+  This builds and runs the app with **no debugger attached**, using the first launch profile (`http`). The terminal shows `Now listening on: http://localhost:5277` once it's ready. Add `--launch-profile https` to use HTTPS.
 
 ### Stopping the app
 
