@@ -679,7 +679,7 @@ app.MapPost("games", (CreateGameDto newGame) =>
 - **`(CreateGameDto newGame)`:** a complex type like a DTO is bound from the **request body**. ASP.NET Core deserializes the JSON into a `CreateGameDto`.
 - **Converting the DTO:** the API builds a `GameDto` from the `CreateGameDto`, adding the **id** it assigns itself (`games.Count + 1`).
 - **`games.Add(game)`** stores the new game in the in-memory list.
-- **`.WithName(GetGameEndpointName)`** gives the `GET /games/{id}` endpoint a name, so other endpoints can refer to it. The name is kept in a `const` to avoid typos.
+- **`.WithName(GetGameEndpointName)`** gives the `GET /games/{id}` endpoint a name, so other endpoints can refer to it. The name is used in **two places**, in `.WithName(...)` and in `Results.CreatedAtRoute(...)`, so it's defined once as a **constant** (`GetGameEndpointName`). That avoids typos and keeps both places in sync: a typo in a plain string would only fail at run time, while a typo in a constant's name is a compile error.
 - **`Results.CreatedAtRoute(...)`** returns **`201 Created`** with the new game in the body and a **`Location` header** pointing to it. It builds that URL from the named route and the route values (`new { id = game.Id }`), giving `/games/4`.
 - **`new { id = game.Id }`** is an **anonymous type**: an object created on the spot without declaring a class. It's the standard way to pass **route values**. Its property name must match the route parameter: `id` fills the `{id}` in `games/{id}`.
 - **The last parameter, `game`,** is the **payload**: the object returned in the **response body**, serialized to JSON. It's optional. Without it, the response is a `201 Created` with only the `Location` header and an empty body.
