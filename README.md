@@ -370,8 +370,39 @@ public record class GameDto(
 | `Price` | `decimal` | `19.99` |
 | `ReleaseDate` | `DateOnly` | `1992-07-15` |
 
-- **`record class`:** a class meant for holding data. Records are **immutable** by default (values can't change after creation) and compare by their values, which fits a DTO that just carries data.
-- **Positional syntax:** the parameters in parentheses become the record's properties, so there's no need to write each property by hand.
+### Why a record instead of a standard class
+
+`GameDto` is a **record** (`record class`) instead of a standard class. Records have many benefits, and two of them make them very useful for DTOs:
+
+- **Immutable by default:** a record's properties are set once, usually when the record is created, and can't be changed after that. That's a perfect fit for DTOs, which carry data from one point to another without needing to modify it.
+- **Less boilerplate:** a class meant only for holding data needs a lot of code. A record defines all its properties in a single declaration (the parameters in parentheses become properties), which keeps the code base simpler and more readable.
+
+The same DTO as a standard class would look like this:
+
+```csharp
+public class GameDto
+{
+    public GameDto(int id, string name, string genre, decimal price, DateOnly releaseDate)
+    {
+        Id = id;
+        Name = name;
+        Genre = genre;
+        Price = price;
+        ReleaseDate = releaseDate;
+    }
+
+    public int Id { get; }
+    public string Name { get; }
+    public string Genre { get; }
+    public decimal Price { get; }
+    public DateOnly ReleaseDate { get; }
+}
+```
+
+The record does all of this in one line, and it also compares two records by their values: two `GameDto`s with the same data are equal.
+
+### Property types
+
 - **`decimal`** is used for money because it's exact, unlike `double`. **`DateOnly`** stores just a date, with no time.
 
 When the API returns a `GameDto`, ASP.NET Core turns it into JSON automatically:
