@@ -105,6 +105,11 @@ Servers usually return data as **JSON** (**JavaScript Object Notation**) because
 - **Supported by almost every programming language**, so any client (C#, JavaScript, Swift, Kotlin and more) can use it
 - **Lightweight**, plain text without much extra syntax
 
+There are two common ways to send information in a request:
+
+- **An identifier in the URI:** add the resource's id to the path to target one specific item. `GET /games` returns all games, and `GET /games/1` returns only the game with id `1`. The same works for `PUT /games/1` and `DELETE /games/1`.
+- **Data in the body:** `POST` (create) and `PUT` (update) send the resource's data in the **request body**, usually as JSON. `GET` and `DELETE` normally have no body.
+
 Example: creating a game.
 
 ```http
