@@ -122,9 +122,15 @@ Content-Type: application/json
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
+Location: https://gamestore.com/games/1
 
 { "id": 1, "name": "Street Fighter II", "genre": "Fighting", "price": 19.99 }
 ```
+
+**`201 Created`** is the status for a successful `POST`: it means a new resource was created. The response usually includes:
+
+- The **`Location` header** with the URI of the new resource (`/games/1`), so the client knows where to find it
+- The **created resource in the body**, including the `id` the server assigned to it
 
 ### HTTP methods
 
