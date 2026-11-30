@@ -534,6 +534,26 @@ app.Run();
 
 > Hovering `app` in VS Code shows `WebApplication? app`. The `?` appears because `var` is always inferred as nullable for reference types. The hover also says `'app' is not null here`, so there's nothing to fix.
 
+### Minimal APIs
+
+Building endpoints like this is called **Minimal APIs**, added in .NET 6:
+
+```csharp
+app.MapGet("/", () => "Hello World!");
+```
+
+Each endpoint is mapped in a single statement with three parts:
+
+- **The HTTP method:** `MapGet`, and also `MapPost`, `MapPut` and `MapDelete`
+- **The route:** the URL pattern, like `"/"` or `"/games/{id}"`
+- **The handler:** a function (here a lambda, `() => ...`) that runs when a request matches and returns the response
+
+ASP.NET Core takes care of the rest: it reads route values and the JSON body into the handler's parameters, and turns the return value into the response (plain text for a `string`, JSON for an object like `GameDto`).
+
+The traditional alternative is **controllers** (ASP.NET Core MVC): classes that inherit from `ControllerBase`, with one method per endpoint and attributes like `[HttpGet]` and `[Route]`. Minimal APIs are simpler, with less code and ceremony, so they're a good fit for small, focused APIs like this one. This course uses Minimal APIs.
+
+Endpoints don't have to stay in `Program.cs`. As the API grows, they can be moved into their own file with **extension methods** and grouped with **route groups**, which the course covers later.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
