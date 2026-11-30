@@ -19,7 +19,7 @@ Think about the apps on your phone, like LinkedIn. They show a lot of data: prof
 - **There's too much of it.** A phone can't hold everyone's profiles and posts.
 - **It has to be fresh.** New posts and messages arrive all the time, and every user needs to see the latest version.
 
-So the data comes from a **server**: a computer that lives somewhere on the internet, in the cloud. The app talks to the server through an **API** (**Application Programming Interface**), which is the set of operations the server exposes for other programs to use.
+So the data comes from a **server**: a computer that lives somewhere on the internet, in the cloud. The app talks to the server through an **API** (**Application Programming Interface**). The API provides **functions/operations**, called **endpoints** in a web API, that client apps use to interact with the server.
 
 ```
  Phone app  ──── request: "give me my feed" ───▶  Server (API)  ──▶  Database
@@ -28,12 +28,46 @@ So the data comes from a **server**: a computer that lives somewhere on the inte
 
 The same API usually serves **every client app**: the iOS app, the Android app, the website and the desktop app all talk to the same server. Modern client apps are mostly the user interface, and the API holds the data and the business rules.
 
-### What makes it REST
+### What is REST
 
-**REST** (**Representational State Transfer**) is a common style for building web APIs over **HTTP**:
+**REST** stands for **Representational State Transfer**. It's an **architectural style**: a set of guiding principles that impose conditions on how an API should work. Following them lets us build APIs that are **scalable**, **flexible** and **independent of the technology** used on the client and on the server. For example, a Swift iOS app and a JavaScript website can both use an API written in C#.
 
-- **Resources:** the API exposes things (like games) at URLs, for example `/games` and `/games/1`.
-- **HTTP methods:** say what to do with a resource:
+The REST principles (constraints):
+
+| Principle | What it means |
+| --- | --- |
+| **Client-server** | The client (user interface) and the server (data and logic) are separate, so each can change independently. |
+| **Stateless** | Each request carries everything the server needs to handle it. The server doesn't remember earlier requests. |
+| **Cacheable** | Responses say whether they can be cached, so clients can reuse them and avoid repeated requests. |
+| **Uniform interface** | All resources are accessed the same standard way: identified by URIs and handled with standard HTTP methods and representations like JSON. |
+| **Layered system** | The client can't tell whether it talks to the server directly or through layers in between, like load balancers, proxies or caches. |
+| **Code on demand** (optional) | The server can send code for the client to run, like JavaScript. It's the only optional principle. |
+
+A **REST API**, or **RESTful API**, is an API that conforms to the REST architectural style.
+
+### Resources
+
+A **resource** is any object, document or thing that the API can receive from or send to clients. In **GameStore** the main resource is **games**. In other apps, resources could be songs, users or posts.
+
+### URIs
+
+Resources are hosted on a **domain** and accessed over the **HTTP** or **HTTPS** protocol. Combining these gives a **URI** (**Uniform Resource Identifier**), which clients use to identify and reach the resources of the REST API:
+
+```
+https://gamestore.com/games
+└─┬─┘   └─────┬─────┘└─┬──┘
+scheme     domain     path (resource)
+```
+
+- **Scheme:** the protocol, `http` or `https`.
+- **Domain:** where the API is hosted, like `gamestore.com` (or `localhost:5277` when running locally).
+- **Path:** the resource, like `/games`. A specific game adds its id: `/games/1`.
+
+A URI can have more parts, like a port (`:5277`) or a query string (`?page=2`), but these are the essential elements.
+
+### HTTP methods and status codes
+
+- **HTTP methods** say what to do with a resource:
 
   | Method | Action | Example |
   | --- | --- | --- |
@@ -43,7 +77,6 @@ The same API usually serves **every client app**: the iOS app, the Android app, 
   | `DELETE` | Delete | `DELETE /games/1` removes game 1 |
 
 - **Representations:** data is sent and received in a standard format, usually **JSON**.
-- **Stateless:** each request carries everything the server needs to handle it, and the server doesn't remember earlier requests.
 - **Status codes:** each response says how it went, like `200 OK`, `201 Created`, `404 Not Found` or `400 Bad Request`.
 
 `GameStore.Api` is a REST API like this. Client apps call it to read and manage the store's games, and the course's frontend integration connects a web client to it.
