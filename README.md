@@ -65,19 +65,54 @@ scheme     domain     path (resource)
 
 A URI can have more parts, like a port (`:5277`) or a query string (`?page=2`), but these are the essential elements.
 
-### HTTP methods and status codes
+### Interacting with a REST API: requests and responses
 
-- **HTTP methods** say what to do with a resource:
+Clients interact with a REST API by sending an **HTTP request** to the server. The server handles it and sends back an **HTTP response**.
 
-  | Method | Action | Example |
-  | --- | --- | --- |
-  | `GET` | Read | `GET /games` returns all games |
-  | `POST` | Create | `POST /games` adds a new game |
-  | `PUT` | Update | `PUT /games/1` updates game 1 |
-  | `DELETE` | Delete | `DELETE /games/1` removes game 1 |
+```
+ Client  ──── HTTP request:  GET https://gamestore.com/games ───▶  Server
+         ◀─── HTTP response: 200 OK + list of games as JSON ─────
+```
 
-- **Representations:** data is sent and received in a standard format, usually **JSON**.
-- **Status codes:** each response says how it went, like `200 OK`, `201 Created`, `404 Not Found` or `400 Bad Request`.
+**A request** contains:
+
+- **Method:** what to do, like `GET` or `POST`
+- **URI:** which resource, like `/games/1`
+- **Headers:** extra information, like `Content-Type: application/json`
+- **Body** (optional): the data being sent, for example a new game as JSON in a `POST`
+
+**A response** contains:
+
+- **Status code:** how it went, like `200 OK`, `201 Created`, `404 Not Found` or `400 Bad Request`
+- **Headers:** extra information about the response
+- **Body** (optional): the data returned, usually as **JSON**
+
+Example: creating a game.
+
+```http
+POST https://gamestore.com/games
+Content-Type: application/json
+
+{ "name": "Street Fighter II", "genre": "Fighting", "price": 19.99 }
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{ "id": 1, "name": "Street Fighter II", "genre": "Fighting", "price": 19.99 }
+```
+
+### HTTP methods
+
+The most common HTTP methods are **`POST`**, **`GET`**, **`PUT`** and **`DELETE`**. Each says what to do with a resource, and together they cover the CRUD operations (Create, Read, Update, Delete):
+
+| Method | Action | Example |
+| --- | --- | --- |
+| `POST` | Create | `POST /games` adds a new game |
+| `GET` | Read | `GET /games` returns all games, `GET /games/1` returns game 1 |
+| `PUT` | Update | `PUT /games/1` updates game 1 |
+| `DELETE` | Delete | `DELETE /games/1` removes game 1 |
 
 `GameStore.Api` is a REST API like this. Client apps call it to read and manage the store's games, and the course's frontend integration connects a web client to it.
 
