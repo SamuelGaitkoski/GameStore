@@ -558,7 +558,7 @@ List<GameDto> games = [
 - **`using GameStore.Api.Dtos;`** imports the namespace where `GameDto` lives.
 - **`[ ... ]`** is a **collection expression** (C# 12), a short way to create the list.
 - **`new (...)`** is a **target-typed `new`**: the type (`GameDto`) is known from the list, so it doesn't need to be repeated. The values go in the order of the record's parameters: `Id`, `Name`, `Genre`, `Price`, `ReleaseDate`.
-- **`19.99M`:** the `M` suffix makes the number a `decimal`, since numbers with a decimal point are `double` by default.
+- **`19.99M`:** the `M` suffix tells the compiler the number is a `decimal`. Without it, the compiler reads `19.99` as a `double` (the default for numbers with a decimal point). A `double` isn't converted to `decimal` automatically, so `Price` would get a compile error: *Literal of type double cannot be implicitly converted to type 'decimal'; use an 'M' suffix to create a literal of this type*.
 
 The list lives in the app's memory, so any changes are lost when the app stops. It will be replaced by a database with Entity Framework Core later in the course.
 
