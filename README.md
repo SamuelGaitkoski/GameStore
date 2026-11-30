@@ -65,6 +65,22 @@ scheme     domain     path (resource)
 
 A URI can have more parts, like a port (`:5277`) or a query string (`?page=2`), but these are the essential elements.
 
+### Naming endpoints
+
+Endpoints follow the REST naming convention: every endpoint is **prefixed with the name of the resource, in the plural**. In GameStore that's **`games`**:
+
+| Endpoint | Meaning |
+| --- | --- |
+| `GET /games` | All games |
+| `GET /games/1` | The game with id `1` |
+| `POST /games` | Create a game |
+| `PUT /games/1` | Update game `1` |
+| `DELETE /games/1` | Delete game `1` |
+
+- **Plural noun:** `/games`, not `/game`. The collection is `games`, and one item is `games/{id}`.
+- **No verbs in the URI:** `/games`, not `/getGames` or `/createGame`. The **HTTP method** already says what to do.
+- **Same prefix for every operation:** all five endpoints start with `/games`, so clients can easily predict the URIs.
+
 ### Interacting with a REST API: requests and responses
 
 Clients interact with a REST API by sending an **HTTP request** to the server. The server handles it and sends back an **HTTP response**.
