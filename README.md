@@ -602,6 +602,17 @@ A `GET /games` request now returns the list as JSON:
 ]
 ```
 
+To get one game by its id, the route has a **route parameter** in curly braces:
+
+```csharp
+// GET /games/{id}
+app.MapGet("games/{id}", (int id) => games.Find(game => game.Id == id));
+```
+
+- **`{id}`** in the route is a placeholder. For `GET /games/1`, it's `1`.
+- ASP.NET Core **binds** the route value to the handler parameter with the same name, `int id`, and converts it to an `int`.
+- **`games.Find(...)`** returns the first game whose `Id` matches, or `null` if none does.
+
 The handler just returns C# objects (`List<GameDto>`). **ASP.NET Core takes care of transforming them into JSON**, which is called **serialization**:
 
 - It uses the built-in **`System.Text.Json`** library, so no extra package is needed.
