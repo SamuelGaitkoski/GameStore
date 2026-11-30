@@ -24,8 +24,10 @@ List<GameDto> games = [
         new DateOnly(2022, 9, 27))
 ];
 
+// GET /games
 app.MapGet("games", () => games);
 
-app.MapGet("/", () => "Hello World!");
+// GET /games/{id}
+app.MapGet("games/{id}", (int id) => games.Find(game => game.Id == id));
 
 app.Run();
