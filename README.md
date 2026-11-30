@@ -682,6 +682,19 @@ app.MapPost("games", (CreateGameDto newGame) =>
 - **`.WithName(GetGameEndpointName)`** gives the `GET /games/{id}` endpoint a name, so other endpoints can refer to it. The name is kept in a `const` to avoid typos.
 - **`Results.CreatedAtRoute(...)`** returns **`201 Created`** with the new game in the body and a **`Location` header** pointing to it. It builds that URL from the named route and the route values (`new { id = game.Id }`), giving `/games/4`.
 
+#### The `Results` class
+
+**`Results`** is a built-in ASP.NET Core class with many **pre-built responses**. Each method sets the right status code (and headers) for you, so there's no need to specify the status of the response manually:
+
+| Method | Status | Use |
+| --- | --- | --- |
+| `Results.Ok(value)` | `200 OK` | Return data |
+| `Results.Created(uri, value)` | `201 Created` | A resource was created, with the given `Location` |
+| `Results.CreatedAtRoute(name, values, value)` | `201 Created` | A resource was created, with the `Location` built from a named route |
+| `Results.NoContent()` | `204 No Content` | It worked, with nothing to return (like after `PUT` or `DELETE`) |
+| `Results.BadRequest()` | `400 Bad Request` | The request is invalid |
+| `Results.NotFound()` | `404 Not Found` | The resource doesn't exist |
+
 The handler just returns C# objects (`List<GameDto>`). **ASP.NET Core takes care of transforming them into JSON**, which is called **serialization**:
 
 - It uses the built-in **`System.Text.Json`** library, so no extra package is needed.
