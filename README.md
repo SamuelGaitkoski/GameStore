@@ -83,9 +83,27 @@ Clients interact with a REST API by sending an **HTTP request** to the server. T
 
 **A response** contains:
 
-- **Status code:** how it went, like `200 OK`, `201 Created`, `404 Not Found` or `400 Bad Request`
+- **Status:** the first part of the response. It says how the request went (see the table below).
 - **Headers:** extra information about the response
 - **Body** (optional): the data returned, usually as **JSON**
+
+Common status codes:
+
+| Status | Meaning |
+| --- | --- |
+| `200 OK` | The request worked, and the body has the result |
+| `201 Created` | A new resource was created (after a `POST`) |
+| `400 Bad Request` | The request was invalid, like missing or wrong data |
+| `404 Not Found` | The resource doesn't exist, like `/games/999` |
+| `500 Internal Server Error` | Something went wrong on the server |
+
+The groups are `2xx` success, `4xx` client error (the request has a problem) and `5xx` server error (the server has a problem).
+
+Servers usually return data as **JSON** (**JavaScript Object Notation**) because it's:
+
+- **Easy to read and write**, for people and for programs
+- **Supported by almost every programming language**, so any client (C#, JavaScript, Swift, Kotlin and more) can use it
+- **Lightweight**, plain text without much extra syntax
 
 Example: creating a game.
 
