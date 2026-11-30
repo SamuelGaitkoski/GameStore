@@ -651,6 +651,37 @@ app.MapGet("games/{id}", (int id) => games.Find(game => game.Id == id));
 - ASP.NET Core **binds** the route value to the handler parameter with the same name, `int id`, and converts it to an `int`.
 - **`games.Find(...)`** returns the first game whose `Id` matches, or `null` if none does.
 
+To create a game, the `POST` endpoint receives the game in the **request body** and converts the `CreateGameDto` into a `GameDto`:
+
+```csharp
+const string GetGameEndpointName = "GetGame";
+
+// GET /games/{id}
+app.MapGet("games/{id}", (int id) => games.Find(game => game.Id == id))
+    .WithName(GetGameEndpointName);
+
+// POST /games
+app.MapPost("games", (CreateGameDto newGame) =>
+{
+    GameDto game = new(
+        games.Count + 1,
+        newGame.Name,
+        newGame.Genre,
+        newGame.Price,
+        newGame.ReleaseDate);
+
+    games.Add(game);
+
+    return Results.CreatedAtRoute(GetGameEndpointName, new { id = game.Id }, game);
+});
+```
+
+- **`(CreateGameDto newGame)`:** a complex type like a DTO is bound from the **request body**. ASP.NET Core deserializes the JSON into a `CreateGameDto`.
+- **Converting the DTO:** the API builds a `GameDto` from the `CreateGameDto`, adding the **id** it assigns itself (`games.Count + 1`).
+- **`games.Add(game)`** stores the new game in the in-memory list.
+- **`.WithName(GetGameEndpointName)`** gives the `GET /games/{id}` endpoint a name, so other endpoints can refer to it. The name is kept in a `const` to avoid typos.
+- **`Results.CreatedAtRoute(...)`** returns **`201 Created`** with the new game in the body and a **`Location` header** pointing to it. It builds that URL from the named route and the route values (`new { id = game.Id }`), giving `/games/4`.
+
 The handler just returns C# objects (`List<GameDto>`). **ASP.NET Core takes care of transforming them into JSON**, which is called **serialization**:
 
 - It uses the built-in **`System.Text.Json`** library, so no extra package is needed.
