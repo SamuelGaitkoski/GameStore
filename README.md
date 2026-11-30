@@ -10,6 +10,44 @@ This repository contains the code written step by step alongside the videos, cov
 
 The project is **GameStore.Api**, a REST API for a game store, built on the **ASP.NET Core Empty** template and grown step by step through the course.
 
+## What is a REST API?
+
+### Why apps need an API
+
+Think about the apps on your phone, like LinkedIn. They show a lot of data: profiles, posts, messages, jobs. That data isn't stored on the phone, for two reasons:
+
+- **There's too much of it.** A phone can't hold everyone's profiles and posts.
+- **It has to be fresh.** New posts and messages arrive all the time, and every user needs to see the latest version.
+
+So the data comes from a **server**: a computer that lives somewhere on the internet, in the cloud. The app talks to the server through an **API** (**Application Programming Interface**), which is the set of operations the server exposes for other programs to use.
+
+```
+ Phone app  ──── request: "give me my feed" ───▶  Server (API)  ──▶  Database
+            ◀─── response: posts as JSON ───────
+```
+
+The same API usually serves **every client app**: the iOS app, the Android app, the website and the desktop app all talk to the same server. Modern client apps are mostly the user interface, and the API holds the data and the business rules.
+
+### What makes it REST
+
+**REST** (**Representational State Transfer**) is a common style for building web APIs over **HTTP**:
+
+- **Resources:** the API exposes things (like games) at URLs, for example `/games` and `/games/1`.
+- **HTTP methods:** say what to do with a resource:
+
+  | Method | Action | Example |
+  | --- | --- | --- |
+  | `GET` | Read | `GET /games` returns all games |
+  | `POST` | Create | `POST /games` adds a new game |
+  | `PUT` | Update | `PUT /games/1` updates game 1 |
+  | `DELETE` | Delete | `DELETE /games/1` removes game 1 |
+
+- **Representations:** data is sent and received in a standard format, usually **JSON**.
+- **Stateless:** each request carries everything the server needs to handle it, and the server doesn't remember earlier requests.
+- **Status codes:** each response says how it went, like `200 OK`, `201 Created`, `404 Not Found` or `400 Bad Request`.
+
+`GameStore.Api` is a REST API like this. Client apps call it to read and manage the store's games, and the course's frontend integration connects a web client to it.
+
 ## Solution
 
 The repo uses a **solution** (`GameStore.sln`) to group the different projects that together build the application. Right now it holds just `GameStore.Api`, and more projects can be added to it as the app grows. Opening the solution in VS Code (C# Dev Kit) or Visual Studio loads all its projects at once, and building the solution builds every project in it.
