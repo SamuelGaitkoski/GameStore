@@ -682,6 +682,13 @@ app.MapPost("games", (CreateGameDto newGame) =>
 - **`.WithName(GetGameEndpointName)`** gives the `GET /games/{id}` endpoint a name, so other endpoints can refer to it. The name is kept in a `const` to avoid typos.
 - **`Results.CreatedAtRoute(...)`** returns **`201 Created`** with the new game in the body and a **`Location` header** pointing to it. It builds that URL from the named route and the route values (`new { id = game.Id }`), giving `/games/4`.
 - **`new { id = game.Id }`** is an **anonymous type**: an object created on the spot without declaring a class. It's the standard way to pass **route values**. Its property name must match the route parameter: `id` fills the `{id}` in `games/{id}`.
+- **The last parameter, `game`,** is the **payload**: the object returned in the **response body**, serialized to JSON. It's optional. Without it, the response is a `201 Created` with only the `Location` header and an empty body.
+
+  | Parameter | Value | Goes into |
+  | --- | --- | --- |
+  | 1. Route name | `GetGameEndpointName` | Which route builds the `Location` URL |
+  | 2. Route values | `new { id = game.Id }` | The `{id}` in that route |
+  | 3. Value (payload) | `game` | The response body |
 
 #### The `Results` class
 
