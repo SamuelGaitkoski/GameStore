@@ -386,6 +386,28 @@ public record class GameDto(
 | `Price` | `decimal` | `19.99` |
 | `ReleaseDate` | `DateOnly` | `1992-07-15` |
 
+### CreateGameDto
+
+`GameDto` represents a game the API **sends**. For the `POST` endpoint, the API also needs a representation of the game it **receives** from the client. That's `Dtos/CreateGameDto.cs`:
+
+```csharp
+namespace GameStore.Api.Dtos;
+
+public record class CreateGameDto(
+    string Name,
+    string Genre,
+    decimal Price,
+    DateOnly ReleaseDate);
+```
+
+It has the same properties as `GameDto` **except `Id`**. The client doesn't choose the id of a new game: the server assigns it when it creates the game, and returns it in the `201 Created` response.
+
+A `POST /games` request body matches this DTO:
+
+```json
+{ "name": "Minecraft", "genre": "Kids and Family", "price": 19.99, "releaseDate": "2011-11-18" }
+```
+
 ### Why a record instead of a standard class
 
 `GameDto` is a **record** (`record class`) instead of a standard class. Records have many benefits, and two of them make them very useful for DTOs:
