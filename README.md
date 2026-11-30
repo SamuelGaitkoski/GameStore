@@ -339,7 +339,7 @@ To run the app without a debug session (breakpoints are ignored, and it starts a
 - **Started from VS Code** (`F5`, Run and Debug, or ▷): press **`Shift+F5`**, or click the red square **Stop** button in the debug toolbar at the top of the editor.
 - **Started with `dotnet run` in a terminal:** press **`Ctrl+C`** in that terminal (`Ctrl`, not `Cmd`, on macOS too).
 
-Because the profile has `launchBrowser` set to `true`, a browser opens on the app's URL when it starts.
+The `http` and `https` profiles have `launchBrowser` set to `false`, so no browser opens when the app starts. The API is called with REST Client instead (see `games.http`). Set it to `true` if you want a browser to open on the app's URL.
 
 ## Calling the API with REST Client (games.http)
 
@@ -408,7 +408,7 @@ The settings inside each profile:
 - **`commandName`:** how the app is started. `Project` runs it directly with Kestrel (like `dotnet run`), and `IISExpress` runs it behind IIS Express.
 - **`applicationUrl`:** the URL(s) the app listens on.
 - **`environmentVariables`:** variables set for the run. All three profiles set `ASPNETCORE_ENVIRONMENT` to `Development`, which is why `appsettings.Development.json` is loaded.
-- **`launchBrowser`:** opens a browser when the app starts from an IDE debugger. `dotnet run` doesn't open one.
+- **`launchBrowser`:** when `true`, opens a browser when the app starts from VS Code or Visual Studio (`F5`). It's set to `false` in the `http` and `https` profiles, since REST Client is used to call the API. `dotnet run` never opens a browser.
 - **`dotnetRunMessages`:** shows extra startup messages in the terminal when using `dotnet run`.
 
 `dotnet run` uses the first profile, `http`. To pick another, run `dotnet run --launch-profile https`.
