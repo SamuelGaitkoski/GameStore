@@ -602,6 +602,15 @@ A `GET /games` request now returns the list as JSON:
 ]
 ```
 
+The handler just returns C# objects (`List<GameDto>`). **ASP.NET Core takes care of transforming them into JSON**, which is called **serialization**:
+
+- It uses the built-in **`System.Text.Json`** library, so no extra package is needed.
+- Property names are converted to **camelCase** (`ReleaseDate` becomes `releaseDate`), the usual style for JSON.
+- Types are written in standard formats, like `DateOnly` as `"1992-07-15"`.
+- The response gets the `Content-Type: application/json` header.
+
+It works the other way too: when a request has a JSON body, ASP.NET Core turns it into a C# object for the handler, which is called **deserialization**.
+
 ASP.NET Core takes care of the rest: it reads route values and the JSON body into the handler's parameters, and turns the return value into the response (plain text for a `string`, JSON for an object like `GameDto`).
 
 The traditional alternative is **controllers** (ASP.NET Core MVC): classes that inherit from `ControllerBase`, with one method per endpoint and attributes like `[HttpGet]` and `[Route]`. Minimal APIs are simpler, with less code and ceremony, so they're a good fit for small, focused APIs like this one. This course uses Minimal APIs.
