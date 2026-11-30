@@ -146,7 +146,19 @@ Content-Type: application/json
 HTTP/1.1 204 No Content
 ```
 
-**`204 No Content`** means the update worked, and the server has nothing to send back in the body. The client already has the data it sent. `DELETE /games/1` usually returns `204 No Content` too.
+**`204 No Content`** means the update worked, and the server has nothing to send back in the body. The client already has the data it sent.
+
+Example: deleting a game. `DELETE` only needs the **id in the URI**, with no body:
+
+```http
+DELETE https://gamestore.com/games/1
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+The game was deleted, and there's nothing left to return, so the response is also **`204 No Content`**.
 
 ### HTTP methods
 
