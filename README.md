@@ -155,6 +155,15 @@ Breakpoints only work in a debug session. With **Run Without Debugging** (`Ctrl+
 
 On a Mac, add `fn` to these keys unless the top row is set to standard function keys.
 
+### Running without debugging
+
+To run the app without a debug session (breakpoints are ignored, and it starts a bit faster), use one of these:
+
+- **Solution Explorer:** right-click the `GameStore.Api` project and choose **Debug > Start without Debugging**. (**Debug > Start New Instance** starts it with debugging instead.)
+- **Shortcut:** `Ctrl+F5` (same on macOS).
+- **Menu bar:** **Run > Run Without Debugging**.
+- **CLI:** `dotnet run` in the `GameStore.Api` folder.
+
 ### Stopping the app
 
 - **Started from VS Code** (`F5`, Run and Debug, or ▷): press **`Shift+F5`**, or click the red square **Stop** button in the debug toolbar at the top of the editor.
