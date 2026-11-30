@@ -524,6 +524,44 @@ app.Run();
 - `app.MapGet(...)` maps an endpoint: a `GET` request to `/` returns `"Hello World!"`.
 - `app.Run()` starts the app and listens for HTTP requests.
 
+### In-memory list of games
+
+Before using a database, `Program.cs` keeps the games in an **in-memory list** of `GameDto`:
+
+```csharp
+using GameStore.Api.Dtos;
+
+// ...
+
+List<GameDto> games = [
+    new (
+        1,
+        "Street Fighter II",
+        "Fighting",
+        19.99M,
+        new DateOnly(1992, 7, 15)),
+    new (
+        2,
+        "Final Fantasy XIV",
+        "Roleplaying",
+        59.99M,
+        new DateOnly(2010, 9, 30)),
+    new (
+        3,
+        "FIFA 23",
+        "Sports",
+        69.99M,
+        new DateOnly(2022, 9, 27))
+];
+```
+
+- **`using GameStore.Api.Dtos;`** imports the namespace where `GameDto` lives.
+- **`[ ... ]`** is a **collection expression** (C# 12), a short way to create the list.
+- **`new (...)`** is a **target-typed `new`**: the type (`GameDto`) is known from the list, so it doesn't need to be repeated. The values go in the order of the record's parameters: `Id`, `Name`, `Genre`, `Price`, `ReleaseDate`.
+- **`19.99M`:** the `M` suffix makes the number a `decimal`, since numbers with a decimal point are `double` by default.
+
+The list lives in the app's memory, so any changes are lost when the app stops. It will be replaced by a database with Entity Framework Core later in the course.
+
 ### `app` is the host
 
 `app` is our **host**. It's a `WebApplication`, which does three jobs at once:
