@@ -1648,6 +1648,21 @@ Anyone can recreate the database from the migrations with `dotnet ef database up
 
 They're **needed while the database is in use**. SQLite creates and manages them automatically, so there's nothing to do with them by hand. Don't delete them while the app is running: the `-wal` file can hold changes that aren't in `GameStore.db` yet. When every connection closes, SQLite moves the changes into `GameStore.db`, and the extra files become empty or disappear. They're temporary, so they're excluded from git too.
 
+### Looking into the database (SQLite extension)
+
+The **SQLite** VS Code extension (alexcvzz) gives access to the database right from VS Code:
+
+1. In the Explorer, **right-click `GameStore.db`** and choose **Open Database**.
+2. A **SQLITE EXPLORER** section appears at the bottom of the Explorer sidebar, with the database inside.
+3. Expand it to see the tables (`Games`, `Genres`, `__EFMigrationsHistory`), and expand a table to see its columns and types.
+
+From there you can start looking into the database:
+
+- **See a table's data:** right-click a table and choose **Show Table**. The rows open in a new tab.
+- **Run SQL:** right-click the database and choose **New Query**, write a query like `SELECT * FROM Games;`, then right-click in the editor and choose **Run Query**.
+
+Right after the migration the tables exist but are empty. They fill up once the API saves games and genres to the database.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
