@@ -1561,8 +1561,10 @@ It's added with `<PrivateAssets>all</PrivateAssets>`, which means it's only used
 dotnet ef migrations add InitialCreate --output-dir Data/Migrations
 ```
 
-- **`InitialCreate`** is the migration's name.
-- **`--output-dir Data/Migrations`** puts the files next to the `DbContext`.
+- Run it in the **`GameStore.Api` directory**, where the project file is.
+- **`InitialCreate`** is the migration's name. **Any name works**, but a descriptive one helps later, like `AddGameDescription` for a migration that adds a column. `InitialCreate` is the usual name for the first migration.
+- **`--output-dir Data/Migrations`** puts the files in `Data/Migrations`, next to the `DbContext`. Without it, they go to a `Migrations` folder in the project root.
+- On Windows the path is often written with a backslash (`Data\Migrations`). On macOS and Linux it must be a forward slash (`Data/Migrations`), which also works on Windows.
 
 It generates three files in `Data/Migrations`:
 
