@@ -1468,6 +1468,21 @@ app.Run();
 - **The connection string** `"Data Source=GameStore.db"` tells SQLite which file holds the database: `GameStore.db`, in the folder the app runs from. SQLite creates the file if it doesn't exist.
 - Services must be registered **before** `builder.Build()`. After that, the list of services is fixed.
 
+**How `AddSqlite` uses dependency injection.** `AddSqlite` takes advantage of a mechanism called **dependency injection (DI)**. Because the context was added to the services in `Program.cs`, the code that needs a `GameStoreContext` never creates one itself. Instead, whenever one is needed:
+
+1. EF Core reads the **connection string** given to `AddSqlite`.
+2. It builds the **`DbContextOptions<GameStoreContext>`**, which contain all the details from that connection string (SQLite as the provider, and the `GameStore.db` file).
+3. It **creates an instance** of `GameStoreContext` and **passes in** those options through its constructor.
+
+With those options, the context can **connect to the database** and **map the entities to tables**.
+
+**Why the connection string shouldn't stay in the code.** Right now the connection string is **hard-coded** in `Program.cs`. This one is simple and has no secrets or credentials, but having it in the code isn't ideal:
+
+- Changing it (for another environment, like production) means changing the code and rebuilding the app.
+- Real connection strings often include credentials, like a user and password, which must never be committed.
+
+So it should live **outside the codebase**. Where to put it is answered by the **ASP.NET Core configuration system**.
+
 **Where the database file goes.** `Data Source=GameStore.db` is a **relative path**, so the file is created in the app's working directory. When the app runs with `dotnet run` (or `F5`) from the project folder, and when the EF Core tools run there, that's the **root of the project**: `GameStore.Api/GameStore.db`. That's why the connection string is just the file name.
 
 ### Creating the database with migrations
