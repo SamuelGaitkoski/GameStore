@@ -706,7 +706,7 @@ app.MapGet("games/{id}", (int id) =>
 .WithName(GetGameEndpointName);
 ```
 
-- **`GameDto?`:** the `?` marks the variable as **nullable**, since `Find` can return `null`.
+- **`GameDto?` instead of `var`:** the variable uses an **explicit type** that matches what `Find` returns. `List<GameDto>.Find` returns `GameDto?`: the game, or `null` if none matches. The `?` marks it as **nullable**. `var` would infer the same type, but writing `GameDto?` makes it clear right away that the result can be `null` and needs the check below.
 - **`game is null ? ... : ...`** is the **conditional (ternary) operator**: if the game wasn't found, return `Results.NotFound()` (**`404 Not Found`**). Otherwise return `Results.Ok(game)` (**`200 OK`** with the game as JSON).
 - Both branches return an `IResult`, so the handler can send a different status depending on the case.
 
