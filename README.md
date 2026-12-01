@@ -891,7 +891,7 @@ app.Run();
   | `readonly` | The field can only be assigned where it's declared, so it can't be pointed to a different list later. The list's **contents** can still change (`Add`, `RemoveAll`, replacing items). |
 
   The constant `GetGameEndpointName` needs no extra modifiers: a `const` is static automatically, and class members without an access modifier are `private` by default.
-- **`return app;`** returns the same `WebApplication`, so calls can be chained, like `app.MapGamesEndpoints().MapOtherEndpoints()`.
+- **`return app;`** returns the same `WebApplication`, so calls can be chained, like `app.MapGamesEndpoints().MapOtherEndpoints()`. (With the route group below, the method returns the group instead.)
 - **`using GameStore.Api.Endpoints;`** in `Program.cs` makes the extension method visible.
 
 #### Route groups
@@ -899,16 +899,34 @@ app.Run();
 Every games endpoint repeats the same `games` prefix. ASP.NET Core can create a **route group** to define things the endpoints have in common, like that prefix, in one place:
 
 ```csharp
-var group = app.MapGroup("games");
+public static RouteGroupBuilder MapGamesEndpoints(this WebApplication app)
+{
+    var group = app.MapGroup("games");
 
-group.MapGet("/", () => games);             // GET /games
-group.MapGet("/{id}", (int id) => ...);     // GET /games/{id}
+    // GET /games
+    group.MapGet("/", () => games);
+
+    // GET /games/{id}
+    group.MapGet("/{id}", (int id) => { /* ... */ })
+    .WithName(GetGameEndpointName);
+
+    // POST /games
+    group.MapPost("/", (CreateGameDto newGame) => { /* ... */ });
+
+    // PUT /games/{id}
+    group.MapPut("/{id}", (int id, UpdateGameDto updatedGame) => { /* ... */ });
+
+    // DELETE /games/{id}
+    group.MapDelete("/{id}", (int id) => { /* ... */ });
+
+    return group;
+}
 ```
 
 - **`app.MapGroup("games")`** returns a `RouteGroupBuilder`. Every endpoint mapped on the group gets the `games` prefix automatically.
+- The endpoints now use routes **relative to the group**: `"/"` becomes `/games`, and `"/{id}"` becomes `/games/{id}`. The prefix is written once, so changing it only takes one edit.
+- The method now returns the **`RouteGroupBuilder`** (`return group;`) instead of the `WebApplication`, so the caller could add more settings to the whole group.
 - Besides the prefix, a group can apply other settings to all its endpoints at once, like validation filters or authorization.
-
-The games endpoints don't use a route group yet. Each one still writes out the full `games` route.
 
 #### What is an extension method?
 
