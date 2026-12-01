@@ -1,7 +1,7 @@
 GET http://localhost:5277/games
 
 ###
-GET http://localhost:5277/games/4
+GET http://localhost:5277/games/1
 
 ###
 POST http://localhost:5277/games
@@ -24,3 +24,6 @@ Content-Type: application/json
     "price": 9.99,
     "releaseDate": "1992-07-15"
 }
+
+###
+DELETE http://localhost:5277/games/1
