@@ -660,11 +660,58 @@ Building endpoints like this is called **Minimal APIs**, added in .NET 6:
 app.MapGet("/", () => "Hello World!");
 ```
 
+#### What they are and what they're for
+
+**Minimal APIs** are a way to build HTTP APIs in ASP.NET Core with **as little code and ceremony as possible**. Endpoints are mapped directly on the app (or a route group) with a method call and a function, without classes, base types or attributes. They're made for:
+
+- **REST APIs and microservices** that mostly receive and return JSON
+- **Small and focused services**, where a full MVC setup would be more than needed
+- **Learning and prototyping**, since a working API fits in a few lines
+- **Performance:** they have less overhead than controllers
+
+They're not limited to small apps: with extension methods and route groups, large APIs can be organized into many files.
+
+#### How they're used
+
 Each endpoint is mapped in a single statement with three parts:
 
 - **The HTTP method:** `MapGet`, and also `MapPost`, `MapPut` and `MapDelete`
 - **The route:** the URL pattern, like `"/"` or `"/games/{id}"`
 - **The handler:** a function (here a lambda, `() => ...`) that runs when a request matches and returns the response
+
+| Method | HTTP method |
+| --- | --- |
+| `MapGet` | `GET` |
+| `MapPost` | `POST` |
+| `MapPut` | `PUT` |
+| `MapDelete` | `DELETE` |
+| `MapPatch` | `PATCH` |
+| `MapMethods(route, ["HEAD", ...], handler)` | Any list of methods |
+| `MapGroup(prefix)` | Not an endpoint: creates a route group |
+
+The handler can be a lambda, like in this project, or a named method: `app.MapGet("games", GetAllGames);`.
+
+**Where handler parameters come from (parameter binding).** ASP.NET Core fills the handler's parameters automatically:
+
+| Source | How it's chosen | Example |
+| --- | --- | --- |
+| Route | The name matches a `{placeholder}` in the route | `(int id)` for `games/{id}` |
+| Query string | Simple types not in the route | `(int page)` for `/games?page=2` |
+| Body (JSON) | Complex types, like DTOs | `(CreateGameDto newGame)` |
+| Services | Types registered for dependency injection | a database context, later in the course |
+| Special types | Request information | `HttpContext`, `HttpRequest`, `CancellationToken` |
+
+Attributes like `[FromRoute]`, `[FromQuery]`, `[FromBody]`, `[FromHeader]` and `[FromServices]` can set the source explicitly.
+
+**What a handler can return:**
+
+| Return type | Response |
+| --- | --- |
+| `string` | `200 OK` with the text (`text/plain`) |
+| Any other object, like `GameDto` or `List<GameDto>` | `200 OK` with the object as JSON |
+| `IResult`, like `Results.NotFound()` | Whatever that result says: status, headers and body |
+
+**Extra settings on endpoints.** Methods chained after `Map...` configure the endpoint, like `.WithName(...)` (a name for the route), `.WithParameterValidation()` (validation, from `MinimalApis.Extensions`), `.RequireAuthorization()` (only signed-in users) or `.AddEndpointFilter(...)` (code that runs before the handler).
 
 Minimal APIs are **very easy to write and use**. For example, one line returns all the games from the in-memory list:
 
@@ -936,13 +983,31 @@ The same namespace (and `System.ComponentModel.DataAnnotations.Schema`) also has
 - **Display:** `[Display]`, `[DisplayFormat]`, `[Editable]`, `[ScaffoldColumn]`, `[UIHint]`
 - **Database mapping (EF Core):** `[Key]`, `[Timestamp]`, `[ConcurrencyCheck]`, `[Table]`, `[Column]`, `[NotMapped]`, `[ForeignKey]`, `[InverseProperty]`, `[DatabaseGenerated]`
 
-Minimal APIs in .NET 8 don't check data annotations on their own. The **`MinimalApis.Extensions`** NuGet package adds that:
+##### Enforcing the validations: MinimalApis.Extensions
+
+The annotations only **describe** the rules. Minimal APIs in .NET 8 don't check them on their own, so a little more is needed to **perform the validations automatically**. Instead of writing that code by hand, the project uses a NuGet package.
+
+**NuGet** is the package manager for .NET. A **package** is a library someone else wrote and published, ready to add to a project. **[nuget.org](https://www.nuget.org)** is the public gallery of packages, with hundreds of thousands of them, so many common problems already have a tool that simplifies the work and avoids writing the code manually.
+
+**[MinimalApis.Extensions](https://www.nuget.org/packages/MinimalApis.Extensions)** is a package of extra tools for Minimal APIs, created by Damian Edwards from the ASP.NET Core team. The one this project uses is **`WithParameterValidation()`**, which validates endpoint parameters against their data annotations.
+
+The CLI command, with the version the course uses:
 
 ```bash
-dotnet add package MinimalApis.Extensions
+dotnet add package MinimalApis.Extensions --version 0.11.0
 ```
 
-That adds `<PackageReference Include="MinimalApis.Extensions" Version="0.11.0" />` to the `.csproj`. Then **`.WithParameterValidation()`** turns validation on for the whole route group:
+- **`dotnet add package`** downloads the package from nuget.org and adds it to the project in the current folder (run it in `GameStore.Api`).
+- **`--version 0.11.0`** picks an exact version. Without it, the latest stable version is installed.
+- It adds this line to `GameStore.Api.csproj`, which records the dependency:
+
+  ```xml
+  <PackageReference Include="MinimalApis.Extensions" Version="0.11.0" />
+  ```
+
+The package can also be added from VS Code: right-click the project in **Solution Explorer** and choose **Add NuGet Package**, or run **NuGet: Add NuGet Package** from the Command Palette.
+
+Then **`.WithParameterValidation()`** turns validation on for the whole route group:
 
 ```csharp
 var group = app.MapGroup("games")
@@ -963,6 +1028,10 @@ Now, before an endpoint runs, its parameters are checked against their annotatio
 ```
 
 This is a **problem details** response (`Content-Type: application/problem+json`), the standard format for HTTP API errors. `errors` lists each invalid property with its messages, so the client knows exactly what to fix. The rules live in one place (the DTO), and the endpoints stay clean.
+
+How it works: `WithParameterValidation()` adds an **endpoint filter** to every endpoint in the group. A filter is code that runs **before the handler**. This one checks every parameter that has data annotations (like `CreateGameDto newGame`). If everything is valid, the handler runs as usual. If not, the filter returns the `400` response itself and the handler is skipped.
+
+> Newer versions of .NET (from .NET 10) can validate data annotations in Minimal APIs without a package. This project targets .NET 8, like the course, so it uses `MinimalApis.Extensions`.
 
 #### The `Results` class
 
@@ -988,7 +1057,29 @@ It works the other way too: when a request has a JSON body, ASP.NET Core turns i
 
 ASP.NET Core takes care of the rest: it reads route values and the JSON body into the handler's parameters, and turns the return value into the response (plain text for a `string`, JSON for an object like `GameDto`).
 
-The traditional alternative is **controllers** (ASP.NET Core MVC): classes that inherit from `ControllerBase`, with one method per endpoint and attributes like `[HttpGet]` and `[Route]`. Minimal APIs are simpler, with less code and ceremony, so they're a good fit for small, focused APIs like this one. This course uses Minimal APIs.
+#### Minimal APIs vs controllers
+
+The traditional alternative is **controllers** (ASP.NET Core MVC): classes that inherit from `ControllerBase`, with one method per endpoint and attributes like `[HttpGet]` and `[Route]`:
+
+```csharp
+[ApiController]
+[Route("games")]
+public class GamesController : ControllerBase
+{
+    [HttpGet("{id}")]
+    public ActionResult<GameDto> GetGame(int id) { /* ... */ }
+}
+```
+
+| | Minimal APIs | Controllers |
+| --- | --- | --- |
+| Where endpoints live | `Map...` calls on the app or a route group | Methods in controller classes |
+| Routing | Route in the `Map...` call | `[Route]`, `[HttpGet]` and other attributes |
+| Code needed | Very little | More structure and ceremony |
+| Validation of data annotations | Needs a package in .NET 8 (`MinimalApis.Extensions`) | Built in with `[ApiController]` |
+| Best for | APIs and microservices, small to large | Large apps already built on MVC, or teams used to it |
+
+Both are fully supported by Microsoft. Minimal APIs are simpler, with less code and ceremony, so they're a good fit for APIs like this one. This course uses Minimal APIs.
 
 Endpoints don't have to stay in `Program.cs`. As the API grows, they can be moved into their own file with **extension methods** and grouped with **route groups**.
 
