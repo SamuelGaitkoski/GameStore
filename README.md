@@ -1608,7 +1608,13 @@ That creates `GameStore.db` with three tables:
 
 - **`Genres`:** `Id` (primary key, auto-increment) and `Name`
 - **`Games`:** `Id` (primary key, auto-increment), `Name`, `GenreId` (foreign key to `Genres.Id`), `Price` and `ReleaseDate`
-- **`__EFMigrationsHistory`:** EF Core's record of which migrations have been applied
+- **`__EFMigrationsHistory`:** EF Core's record of **every migration executed against the database**. Each applied migration gets a row:
+
+  | MigrationId | ProductVersion |
+  | --- | --- |
+  | `20261201183343_InitialCreate` | `8.0.2` |
+
+  `ProductVersion` is the EF Core version that applied it. `dotnet ef database update` compares this table with the migrations in the project, and only runs `Up()` for the ones missing here. Going back to an earlier migration runs `Down()` and removes the rows of the undone migrations.
 
 **The foreign key.** The migration creates a **foreign key** (`FK_Games_Genres_GenreId`) that relates the `GenreId` column of the `Games` table to the `Id` column of the `Genres` table:
 
