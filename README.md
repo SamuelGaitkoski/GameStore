@@ -720,6 +720,33 @@ app.MapPost("games", (CreateGameDto newGame) =>
   | 2. Route values | `new { id = game.Id }` | The `{id}` in that route |
   | 3. Value (payload) | `game` | The response body |
 
+To update a game, the `PUT` endpoint **replaces the game completely**. That's the purpose of `PUT`:
+
+```csharp
+// PUT /games/{id}
+app.MapPut("games/{id}", (int id, UpdateGameDto updatedGame) =>
+{
+    var index = games.FindIndex(game => game.Id == id);
+
+    games[index] = new GameDto(
+        id,
+        updatedGame.Name,
+        updatedGame.Genre,
+        updatedGame.Price,
+        updatedGame.ReleaseDate
+    );
+
+    return Results.NoContent();
+});
+```
+
+- **`(int id, UpdateGameDto updatedGame)`:** `id` comes from the **route** (`{id}`), and `updatedGame` comes from the **request body**.
+- **`games.FindIndex(...)`** finds the position of the game in the list.
+- **`games[index] = new GameDto(...)`** replaces the whole object at that position with a new `GameDto`. It keeps the `id` from the URI and takes everything else from the body. Since `GameDto` is an immutable record, the game is replaced rather than changed property by property.
+- **`Results.NoContent()`** returns **`204 No Content`**, the convention for a successful update.
+
+If no game has that id, `FindIndex` returns `-1`, and `games[-1]` throws an error. Handling that case with `404 Not Found` comes later in the course.
+
 #### The `Results` class
 
 **`Results`** is a built-in ASP.NET Core class with many **pre-built responses**. Each method sets the right status code (and headers) for you, so there's no need to specify the status of the response manually:
