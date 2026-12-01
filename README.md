@@ -894,6 +894,22 @@ app.Run();
 - **`return app;`** returns the same `WebApplication`, so calls can be chained, like `app.MapGamesEndpoints().MapOtherEndpoints()`.
 - **`using GameStore.Api.Endpoints;`** in `Program.cs` makes the extension method visible.
 
+#### Route groups
+
+Every games endpoint repeats the same `games` prefix. ASP.NET Core can create a **route group** to define things the endpoints have in common, like that prefix, in one place:
+
+```csharp
+var group = app.MapGroup("games");
+
+group.MapGet("/", () => games);             // GET /games
+group.MapGet("/{id}", (int id) => ...);     // GET /games/{id}
+```
+
+- **`app.MapGroup("games")`** returns a `RouteGroupBuilder`. Every endpoint mapped on the group gets the `games` prefix automatically.
+- Besides the prefix, a group can apply other settings to all its endpoints at once, like validation filters or authorization.
+
+The games endpoints don't use a route group yet. Each one still writes out the full `games` route.
+
 #### What is an extension method?
 
 An **extension method** adds a new method to an **existing type** without changing that type's code or creating a subclass. `WebApplication` is part of ASP.NET Core, so its code can't be edited, but an extension method can still add `MapGamesEndpoints` to it.
