@@ -835,6 +835,83 @@ The API allowed an **invalid resource** to be created, with `null` as its name. 
 
 That's not correct. When the input is invalid, the API should reject it with **`400 Bad Request`** and a **validation error** that says what's wrong, and nothing should be created or changed.
 
+#### Validating by hand
+
+The first way to fix it is to check the input inside the endpoint:
+
+```csharp
+// POST /games
+group.MapPost("/", (CreateGameDto newGame) =>
+{
+    if (string.IsNullOrEmpty(newGame.Name))
+    {
+        return Results.BadRequest("Name is required");
+    }
+
+    // ... create the game
+});
+```
+
+- **`string.IsNullOrEmpty(...)`** is `true` when the name is `null` or `""`.
+- **`Results.BadRequest("Name is required")`** returns **`400 Bad Request`** with the message, and the game isn't created.
+
+This certainly works, but it quickly becomes challenging. There are many kinds of validation (required values, maximum lengths, ranges and more), and each one means more code, for **every property**, and again in the `PUT` endpoint. The endpoints fill up with checks.
+
+#### Validating with data annotations
+
+The easier way in .NET is to put the validation **into the DTOs**, using **data annotations**: attributes on the properties that describe the rules.
+
+```csharp
+using System.ComponentModel.DataAnnotations;
+
+namespace GameStore.Api.Dtos;
+
+public record class CreateGameDto(
+    [Required][StringLength(50)] string Name,
+    [Required][StringLength(20)] string Genre,
+    [Range(1, 100)] decimal Price,
+    DateOnly ReleaseDate
+);
+```
+
+`UpdateGameDto` has the same annotations.
+
+| Annotation | Rule |
+| --- | --- |
+| `[Required]` | The value must be present. For a `string`, `null` and `""` both fail. |
+| `[StringLength(50)]` | The string can have at most 50 characters. |
+| `[Range(1, 100)]` | The number must be between 1 and 100. |
+
+Data annotations come from the **`System.ComponentModel.DataAnnotations`** namespace, which is built into .NET. Other common ones are `[MinLength]`, `[MaxLength]`, `[EmailAddress]`, `[Url]` and `[RegularExpression]`.
+
+Minimal APIs in .NET 8 don't check data annotations on their own. The **`MinimalApis.Extensions`** NuGet package adds that:
+
+```bash
+dotnet add package MinimalApis.Extensions
+```
+
+That adds `<PackageReference Include="MinimalApis.Extensions" Version="0.11.0" />` to the `.csproj`. Then **`.WithParameterValidation()`** turns validation on for the whole route group:
+
+```csharp
+var group = app.MapGroup("games")
+               .WithParameterValidation();
+```
+
+Now, before an endpoint runs, its parameters are checked against their annotations. If any rule fails, the endpoint doesn't run, and the API returns **`400 Bad Request`** with every validation error:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Name": ["The Name field is required."]
+  }
+}
+```
+
+This is a **problem details** response (`Content-Type: application/problem+json`), the standard format for HTTP API errors. `errors` lists each invalid property with its messages, so the client knows exactly what to fix. The rules live in one place (the DTO), and the endpoints stay clean.
+
 #### The `Results` class
 
 **`Results`** is a built-in ASP.NET Core class with many **pre-built responses**. Each method sets the right status code (and headers) for you, so there's no need to specify the status of the response manually:
