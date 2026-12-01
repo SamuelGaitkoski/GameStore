@@ -924,6 +924,7 @@ public static RouteGroupBuilder MapGamesEndpoints(this WebApplication app)
 ```
 
 - **`app.MapGroup("games")`** returns a `RouteGroupBuilder`. Every endpoint mapped on the group gets the `games` prefix automatically.
+- The endpoints aren't chained to each other: each one is mapped on the group separately (`group.MapGet(...)`, `group.MapPost(...)` and so on). Because they're mapped on `group` instead of `app`, each one gets the prefix. The only chaining is **`.WithName(...)`** on the `GET /games/{id}` endpoint, and it applies only to that endpoint.
 - The endpoints now use routes **relative to the group**: `"/"` becomes `/games`, and `"/{id}"` becomes `/games/{id}`. The prefix is written once, so changing it only takes one edit.
 - The method now returns the **`RouteGroupBuilder`** (`return group;`) instead of the `WebApplication`, so the caller could add more settings to the whole group.
 - Besides the prefix, a group can apply other settings to all its endpoints at once, like validation filters or authorization.
