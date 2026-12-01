@@ -1341,7 +1341,9 @@ public class Game
   `required` (C# 11) fits best: a game or genre without a name makes no sense, so the compiler makes sure one is always given.
 - **Genre as its own entity:** in the DTOs, `Genre` is just a string. In the data model, it's a separate **`Genre` table**, so each genre is stored once and games refer to it. That's a **relationship** between the two tables, a **one-to-many** relationship: one genre can have many games, and each game has one genre. It avoids repeating the genre name in every game, and a genre's name only has to be changed in one place.
   - **`GenreId`:** the **foreign key**, the id of the game's genre. This is what's stored in the `Games` table.
-  - **`Genre?`:** a **navigation property** to the related `Genre` object, so the code can use `game.Genre.Name`. It's nullable because EF Core only fills it when the genre is loaded along with the game.
+  - **`Genre?`:** a **navigation property** to the related `Genre` object, so the code can use `game.Genre.Name`. It's nullable because, when getting a game from the database, the code **decides whether to load the genre too**. If it isn't loaded, `Genre` stays `null`, while `GenreId` still has the id.
+
+  This **combination of two properties**, the foreign key (`GenreId`) and the navigation property (`Genre`), is how EF Core defines an association between two entities. It's not one-to-one: each game has one genre, but a genre can have many games.
 
 | Entity | Table | Columns |
 | --- | --- | --- |
