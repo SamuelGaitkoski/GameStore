@@ -1350,6 +1350,30 @@ public class Game
 | `Genre` | `Genres` | `Id`, `Name` |
 | `Game` | `Games` | `Id`, `Name`, `GenreId` (foreign key to `Genres`), `Price`, `ReleaseDate` |
 
+With `Game` and `Genre`, the two entities that represent the data model are defined.
+
+### Adding EF Core with SQLite
+
+To add proper EF Core support to the API, the project needs the EF Core package for the database it will use. This course uses **SQLite**.
+
+**SQLite** is a **database engine** that's very simple and light. The whole database is a **single file** in the project, with no database server to install or run, which makes it great for learning and small apps. EF Core works with other databases too (SQL Server, PostgreSQL, MySQL and more), each through its own provider package, and the C# code stays mostly the same.
+
+The package is **`Microsoft.EntityFrameworkCore.Sqlite`**, version **8.0.2** in this course (matching .NET 8). It includes **EF Core itself** plus the **SQLite provider**, the part that knows how to talk to SQLite.
+
+CLI command (run in `GameStore.Api`):
+
+```bash
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version 8.0.2
+```
+
+It can also be installed from **nuget.org** through VS Code: right-click the project in **Solution Explorer**, choose **Add NuGet Package**, search for `Microsoft.EntityFrameworkCore.Sqlite` and pick version `8.0.2`.
+
+It adds this line to `GameStore.Api.csproj`:
+
+```xml
+<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.2" />
+```
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
