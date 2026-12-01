@@ -1420,7 +1420,27 @@ public class GameStoreContext(DbContextOptions<GameStoreContext> options)
       }
   }
   ```
-- **`DbSet<Game> Games`:** a **`DbSet`** represents a **table**. `Games` maps to the `Games` table and `Genres` to the `Genres` table. Queries start from them, like `dbContext.Games.Find(1)`.
+- **`DbSet<Game> Games`:** the context needs a representation of the objects to map into the database, here **games** and **genres**. That's a **`DbSet`** with the type of the entity (`DbSet<Game>`, `DbSet<Genre>`). It represents a **table**: `Games` maps to the `Games` table and `Genres` to the `Genres` table.
+
+  A `DbSet` is used to **query and save** instances of that entity, like `Game`. Any **LINQ query** against a `DbSet<Game>` is **translated into a database query**:
+
+  ```csharp
+  var cheapGames = dbContext.Games
+      .Where(game => game.Price < 20)
+      .OrderBy(game => game.Name)
+      .ToList();
+  ```
+
+  EF Core turns that into SQL like:
+
+  ```sql
+  SELECT Id, Name, GenreId, Price, ReleaseDate
+  FROM Games
+  WHERE Price < 20
+  ORDER BY Name;
+  ```
+
+  Saving works the same way: `dbContext.Games.Add(game)` followed by `dbContext.SaveChanges()` becomes an `INSERT`.
 - **`=> Set<Game>()`:** an expression-bodied property that returns the `DbSet` EF Core manages for that entity.
 
 ## What this course covers
