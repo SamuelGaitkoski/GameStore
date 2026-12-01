@@ -1,7 +1,7 @@
 GET http://localhost:5277/games
 
 ###
-GET http://localhost:5277/games/1
+GET http://localhost:5277/games/4
 
 ###
 POST http://localhost:5277/games
