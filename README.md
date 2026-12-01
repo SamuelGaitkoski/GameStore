@@ -1378,6 +1378,17 @@ It adds this line to `GameStore.Api.csproj`:
 
 The **`DbContext`** is the main class for working with the database in EF Core. It represents a **session with the database**: through it, the code queries data, adds, updates and deletes entities, and saves the changes. It also holds the **map** between the entities and the tables.
 
+It's the **intermediary** between the C# code and the database: the code works with entity objects, and the `DbContext` turns that into database operations.
+
+For anyone familiar with the **repository** or **unit of work** patterns, the `DbContext` is a **combination of both**:
+
+| Pattern | What it is | In EF Core |
+| --- | --- | --- |
+| **Repository** | An object that acts like a collection of entities, hiding how they're stored. Code adds, finds and removes items without writing SQL. | Each **`DbSet`** (`Games`, `Genres`) works as a repository for its entity |
+| **Unit of work** | Keeps track of every change made during a business operation, then saves them all together as **one transaction** (all succeed or none do) | The **`DbContext`** tracks the changes to its entities, and **`SaveChanges()`** writes them all to the database in one transaction |
+
+So there's usually no need to write separate repository or unit of work classes on top of EF Core.
+
 The project's context is **`GameStoreContext`**, in the **`Data`** folder (`Data/GameStoreContext.cs`):
 
 ```csharp
