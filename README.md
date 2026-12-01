@@ -408,6 +408,34 @@ A `POST /games` request body matches this DTO:
 { "name": "Minecraft", "genre": "Kids and Family", "price": 19.99, "releaseDate": "2011-11-18" }
 ```
 
+### UpdateGameDto
+
+For the `PUT` endpoint, the client sends the updated game data. That payload is `Dtos/UpdateGameDto.cs`:
+
+```csharp
+namespace GameStore.Api.Dtos;
+
+public record class UpdateGameDto(
+    string Name,
+    string Genre,
+    decimal Price,
+    DateOnly ReleaseDate
+);
+```
+
+Like `CreateGameDto`, it has **no `Id`**: the id of the game being updated comes from the URI (`PUT /games/1`), not from the body.
+
+`UpdateGameDto` has the same properties as `CreateGameDto` right now, but it's still a separate record. The convention is to **keep contracts separate, with one DTO per operation**:
+
+- Each operation can **change on its own**. For example, the update might later allow fewer fields, or create might need a field update doesn't, without one affecting the other.
+- The name says what each DTO is for, so the code is easier to read.
+
+| DTO | Used by | Direction |
+| --- | --- | --- |
+| `GameDto` | `GET` responses, `POST` response | API → client |
+| `CreateGameDto` | `POST /games` request body | Client → API |
+| `UpdateGameDto` | `PUT /games/{id}` request body | Client → API |
+
 ### Why a record instead of a standard class
 
 `GameDto` is a **record** (`record class`) instead of a standard class. Records have many benefits, and two of them make them very useful for DTOs:
