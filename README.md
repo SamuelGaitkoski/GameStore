@@ -759,6 +759,23 @@ app.MapPut("games/{id}", (int id, UpdateGameDto updatedGame) =>
 
 If no game has that id, `FindIndex` returns `-1`, and `games[-1]` throws an error. Handling that case with `404 Not Found` comes later in the course.
 
+To delete a game, the `DELETE` endpoint only needs the id from the route:
+
+```csharp
+// DELETE /games/{id}
+app.MapDelete("games/{id}", (int id) =>
+{
+    games.RemoveAll(game => game.Id == id);
+
+    return Results.NoContent();
+});
+```
+
+- **`games.RemoveAll(...)`** removes every game whose `Id` matches. If none matches, it removes nothing and doesn't throw.
+- **`Results.NoContent()`** returns **`204 No Content`**. The expectation for a delete is the same as for an update: it worked, and there's nothing to return.
+
+Deleting an id that doesn't exist also returns `204 No Content`. The end result is the same either way (the game isn't there), which makes `DELETE` **idempotent**: sending it once or many times has the same effect.
+
 #### The `Results` class
 
 **`Results`** is a built-in ASP.NET Core class with many **pre-built responses**. Each method sets the right status code (and headers) for you, so there's no need to specify the status of the response manually:
