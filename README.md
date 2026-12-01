@@ -1408,6 +1408,18 @@ public class GameStoreContext(DbContextOptions<GameStoreContext> options)
 
 - **`: DbContext(options)`:** `GameStoreContext` inherits from EF Core's `DbContext`, which provides all the database functionality.
 - **`(DbContextOptions<GameStoreContext> options)`:** a **primary constructor** (C# 12), with the parameter declared right after the class name. The options say **which database to use and how to connect** (here, SQLite and its connection string). They're passed to the base `DbContext` and provided by ASP.NET Core when the context is registered.
+
+  `GameStoreContext` **receives** the options and **sends** them to the **base `DbContext` constructor** (`: DbContext(options)`). That's how the context gets all the details about how to connect to the actual database. The primary constructor is a shorter way to write this classic constructor:
+
+  ```csharp
+  public class GameStoreContext : DbContext
+  {
+      public GameStoreContext(DbContextOptions<GameStoreContext> options)
+          : base(options)
+      {
+      }
+  }
+  ```
 - **`DbSet<Game> Games`:** a **`DbSet`** represents a **table**. `Games` maps to the `Games` table and `Genres` to the `Genres` table. Queries start from them, like `dbContext.Games.Find(1)`.
 - **`=> Set<Game>()`:** an expression-bodied property that returns the `DbSet` EF Core manages for that entity.
 
