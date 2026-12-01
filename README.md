@@ -1327,7 +1327,7 @@ public class Game
 - **Classes instead of records:** entities are regular classes with `{ get; set; }` properties, because EF Core creates them, fills them from the database and **tracks changes** to their properties. They need to be mutable, unlike the immutable DTO records.
 - **`Id`:** a property named `Id` becomes the table's **primary key** by convention. The database generates its value (auto-increment).
 - **`required`:** `Name` must be set whenever a `Game` or `Genre` is created in code (`new Genre { Name = "Fighting" }`). Without it, a non-nullable `string` with no value would cause a compiler warning.
-- **Genre as its own entity:** in the DTOs, `Genre` is just a string. In the data model, it's a separate **`Genre` table**, so each genre is stored once and games refer to it. That's a **relationship** between the two tables:
+- **Genre as its own entity:** in the DTOs, `Genre` is just a string. In the data model, it's a separate **`Genre` table**, so each genre is stored once and games refer to it. That's a **relationship** between the two tables, a **one-to-many** relationship: one genre can have many games, and each game has one genre. It avoids repeating the genre name in every game, and a genre's name only has to be changed in one place.
   - **`GenreId`:** the **foreign key**, the id of the game's genre. This is what's stored in the `Games` table.
   - **`Genre?`:** a **navigation property** to the related `Genre` object, so the code can use `game.Genre.Name`. It's nullable because EF Core only fills it when the genre is loaded along with the game.
 
