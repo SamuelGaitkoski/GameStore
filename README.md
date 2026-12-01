@@ -839,7 +839,52 @@ ASP.NET Core takes care of the rest: it reads route values and the JSON body int
 
 The traditional alternative is **controllers** (ASP.NET Core MVC): classes that inherit from `ControllerBase`, with one method per endpoint and attributes like `[HttpGet]` and `[Route]`. Minimal APIs are simpler, with less code and ceremony, so they're a good fit for small, focused APIs like this one. This course uses Minimal APIs.
 
-Endpoints don't have to stay in `Program.cs`. As the API grows, they can be moved into their own file with **extension methods** and grouped with **route groups**, which the course covers later.
+Endpoints don't have to stay in `Program.cs`. As the API grows, they can be moved into their own file with **extension methods** and grouped with **route groups**.
+
+### Moving endpoints out of Program.cs (extension methods)
+
+With all the endpoints implemented, `Program.cs` had too much code. To keep it clean, the games endpoints, the in-memory list and the endpoint name constant moved to **`Endpoints/GamesEndpoints.cs`**:
+
+```csharp
+using GameStore.Api.Dtos;
+
+namespace GameStore.Api.Endpoints;
+
+public static class GamesEndpoints
+{
+    const string GetGameEndpointName = "GetGame";
+
+    private static readonly List<GameDto> games = [ /* ... */ ];
+
+    public static WebApplication MapGamesEndpoints(this WebApplication app)
+    {
+        // GET /games
+        app.MapGet("games", () => games);
+
+        // ... the other endpoints, unchanged
+
+        return app;
+    }
+}
+```
+
+`Program.cs` now only has to call it:
+
+```csharp
+using GameStore.Api.Endpoints;
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapGamesEndpoints();
+
+app.Run();
+```
+
+- **Extension method:** a static method in a **static class** whose first parameter has **`this`** in front (`this WebApplication app`). It can then be called as if it were a method of that type: `app.MapGamesEndpoints()`, instead of `GamesEndpoints.MapGamesEndpoints(app)`.
+- **`static readonly List<GameDto> games`:** the list is now a **field** of the class. `static` because the class is static, so there's one list for the whole app. `readonly` means the field can't be pointed to a different list, though the list's contents can still change.
+- **`return app;`** returns the same `WebApplication`, so calls can be chained, like `app.MapGamesEndpoints().MapOtherEndpoints()`.
+- **`using GameStore.Api.Endpoints;`** in `Program.cs` makes the extension method visible.
 
 ## What this course covers
 
