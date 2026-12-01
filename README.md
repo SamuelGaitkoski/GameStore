@@ -1374,6 +1374,32 @@ It adds this line to `GameStore.Api.csproj`:
 <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.2" />
 ```
 
+### The DbContext (GameStoreContext)
+
+The **`DbContext`** is the main class for working with the database in EF Core. It represents a **session with the database**: through it, the code queries data, adds, updates and deletes entities, and saves the changes. It also holds the **map** between the entities and the tables.
+
+The project's context is **`GameStoreContext`**, in the **`Data`** folder (`Data/GameStoreContext.cs`):
+
+```csharp
+using GameStore.Api.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace GameStore.Api.Data;
+
+public class GameStoreContext(DbContextOptions<GameStoreContext> options)
+    : DbContext(options)
+{
+    public DbSet<Game> Games => Set<Game>();
+
+    public DbSet<Genre> Genres => Set<Genre>();
+}
+```
+
+- **`: DbContext(options)`:** `GameStoreContext` inherits from EF Core's `DbContext`, which provides all the database functionality.
+- **`(DbContextOptions<GameStoreContext> options)`:** a **primary constructor** (C# 12), with the parameter declared right after the class name. The options say **which database to use and how to connect** (here, SQLite and its connection string). They're passed to the base `DbContext` and provided by ASP.NET Core when the context is registered.
+- **`DbSet<Game> Games`:** a **`DbSet`** represents a **table**. `Games` maps to the `Games` table and `Genres` to the `Genres` table. Queries start from them, like `dbContext.Games.Find(1)`.
+- **`=> Set<Game>()`:** an expression-bodied property that returns the `DbSet` EF Core manages for that entity.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
