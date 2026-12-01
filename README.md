@@ -1625,7 +1625,28 @@ SQLite only enforces foreign keys when they're turned on for the connection, and
 
 SQLite has few column types, so `decimal` and `DateOnly` are stored as `TEXT`, and EF Core converts them back when reading.
 
-**The migrations are committed, but the database file isn't.** `GameStore.db` (and SQLite's temporary `-shm` and `-wal` files) are in `.gitignore`: anyone can recreate the database from the migrations with `dotnet ef database update`.
+**Where the database was created.** `GameStore.db` was created in the **project root** (`GameStore.Api/`) because the connection string (`Data Source=GameStore.db`) points there. A different location is just a different connection string, set before running the migration, like `Data Source=Data/GameStore.db` (the folder has to exist). The project root is fine here, since this is a **local development** database.
+
+**The migrations are committed, but the database file isn't.** `.gitignore` excludes the database files, so this local database never gets checked in to git:
+
+```gitignore
+# SQLite database files (created by EF Core migrations)
+*.db
+*.db-shm
+*.db-wal
+```
+
+Anyone can recreate the database from the migrations with `dotnet ef database update`.
+
+**The `-shm` and `-wal` files.** Next to `GameStore.db`, SQLite also creates `GameStore.db-shm` and `GameStore.db-wal`. They're part of SQLite's **WAL (write-ahead logging)** mode, which EF Core turns on for new SQLite databases:
+
+| File | What it holds |
+| --- | --- |
+| `GameStore.db` | The database itself |
+| `GameStore.db-wal` | The **write-ahead log**: recent changes are written here first and later moved (**checkpointed**) into `GameStore.db` |
+| `GameStore.db-shm` | **Shared memory**: an index into the WAL file, so several connections can read and write at the same time |
+
+They're **needed while the database is in use**. SQLite creates and manages them automatically, so there's nothing to do with them by hand. Don't delete them while the app is running: the `-wal` file can hold changes that aren't in `GameStore.db` yet. When every connection closes, SQLite moves the changes into `GameStore.db`, and the extra files become empty or disappear. They're temporary, so they're excluded from git too.
 
 ## What this course covers
 
