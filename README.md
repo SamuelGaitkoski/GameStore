@@ -887,7 +887,7 @@ app.Run();
   | Modifier | Why |
   | --- | --- |
   | `private` | Only code inside `GamesEndpoints` can use the list. Other classes have to go through the endpoints. |
-  | `static` | A static class can only have static members, and it means there's **one list for the whole app**, shared by every request. |
+  | `static` | A static class can only have static members. Declaring the list as an instance member (without `static`) is a compile error: *CS0708: cannot declare instance members in a static class*. It also means there's **one list for the whole app**, shared by every request. |
   | `readonly` | The field can only be assigned where it's declared, so it can't be pointed to a different list later. The list's **contents** can still change (`Add`, `RemoveAll`, replacing items). |
 
   The constant `GetGameEndpointName` needs no extra modifiers: a `const` is static automatically, and class members without an access modifier are `private` by default.
