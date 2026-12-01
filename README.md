@@ -1443,6 +1443,31 @@ public class GameStoreContext(DbContextOptions<GameStoreContext> options)
   Saving works the same way: `dbContext.Games.Add(game)` followed by `dbContext.SaveChanges()` becomes an `INSERT`.
 - **`=> Set<Game>()`:** an expression-bodied property that returns the `DbSet` EF Core manages for that entity.
 
+### Registering the DbContext
+
+With `GameStoreContext` ready to map the entities into a database, the app needs to know **how to connect to the SQLite database** through it. That's done by **registering the context** at startup, in `Program.cs`, using the `builder` object to **register services**:
+
+```csharp
+using GameStore.Api.Data;
+using GameStore.Api.Endpoints;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var connString = "Data Source=GameStore.db";
+builder.Services.AddSqlite<GameStoreContext>(connString);
+
+var app = builder.Build();
+
+app.MapGamesEndpoints();
+
+app.Run();
+```
+
+- **`builder.Services`** is the app's **service collection**: the list of services (objects) the app can provide to the code that needs them. This is **dependency injection**, which the course covers in more detail.
+- **`AddSqlite<GameStoreContext>(connString)`** registers `GameStoreContext` as a service and configures it to use **SQLite** with the given connection string. This is where the `DbContextOptions` the context receives come from.
+- **The connection string** `"Data Source=GameStore.db"` tells SQLite which file holds the database: `GameStore.db`, in the folder the app runs from. SQLite creates the file if it doesn't exist.
+- Services must be registered **before** `builder.Build()`. After that, the list of services is fixed.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
