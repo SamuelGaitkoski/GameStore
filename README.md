@@ -1610,6 +1610,19 @@ That creates `GameStore.db` with three tables:
 - **`Games`:** `Id` (primary key, auto-increment), `Name`, `GenreId` (foreign key to `Genres.Id`), `Price` and `ReleaseDate`
 - **`__EFMigrationsHistory`:** EF Core's record of which migrations have been applied
 
+**The foreign key.** The migration creates a **foreign key** (`FK_Games_Genres_GenreId`) that relates the `GenreId` column of the `Games` table to the `Id` column of the `Genres` table:
+
+```sql
+CONSTRAINT "FK_Games_Genres_GenreId" FOREIGN KEY ("GenreId")
+    REFERENCES "Genres" ("Id") ON DELETE CASCADE
+```
+
+- **Every `GenreId` used in `Games` has to exist in `Genres`.** The database rejects a game whose `GenreId` points to a genre that doesn't exist. This is called **referential integrity**: no game can point to a missing genre.
+- **`ON DELETE CASCADE`:** deleting a genre also deletes all its games, so no game is left pointing to it. EF Core chose this because `GenreId` is a non-nullable `int`, so a game must always have a genre.
+- **`IX_Games_GenreId`:** an **index** on the foreign key column, which makes looking up the games of a genre faster.
+
+SQLite only enforces foreign keys when they're turned on for the connection, and EF Core's SQLite provider turns them on automatically.
+
 SQLite has few column types, so `decimal` and `DateOnly` are stored as `TEXT`, and EF Core converts them back when reading.
 
 **The migrations are committed, but the database file isn't.** `GameStore.db` (and SQLite's temporary `-shm` and `-wal` files) are in `.gitignore`: anyone can recreate the database from the migrations with `dotnet ef database update`.
