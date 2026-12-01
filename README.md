@@ -1273,6 +1273,60 @@ Benefits:
 - **Change tracking:** EF Core tracks changes made to the objects it loaded, and saves only what changed when `SaveChanges` is called.
 - **Multiple database providers:** the same C# models work with other relational databases, like SQLite, SQL Server, PostgreSQL or MySQL, by switching the **provider**. This course uses SQLite.
 
+### The data model (entities)
+
+To add database support with EF Core, the first step is to define the classes that represent the **data model** of the application. These classes are called **entities**, and each one maps to a database table.
+
+Using the DTOs for this would be a bad idea. The DTOs represent the **contract between the API and its clients**, which should stay stable: clients depend on that exact shape of JSON. The data model, on the other hand, follows how the data is **stored**, and it changes as the database evolves (new columns, relationships between tables, and so on). Keeping them separate means the database can change without breaking clients, and the contract can stay the same.
+
+The entities live in the **`Entities`** folder.
+
+`Entities/Genre.cs`:
+
+```csharp
+namespace GameStore.Api.Entities;
+
+public class Genre
+{
+    public int Id { get; set; }
+
+    public required string Name { get; set; }
+}
+```
+
+`Entities/Game.cs`:
+
+```csharp
+namespace GameStore.Api.Entities;
+
+public class Game
+{
+    public int Id { get; set; }
+
+    public required string Name { get; set; }
+
+    public int GenreId { get; set; }
+
+    public Genre? Genre { get; set; }
+
+    public decimal Price { get; set; }
+
+    public DateOnly ReleaseDate { get; set; }
+}
+```
+
+- **Classes instead of records:** entities are regular classes with `{ get; set; }` properties, because EF Core creates them, fills them from the database and **tracks changes** to their properties. They need to be mutable, unlike the immutable DTO records.
+- **`Id`:** a property named `Id` becomes the table's **primary key** by convention. The database generates its value (auto-increment).
+- **`required`:** `Name` must be set whenever a `Game` or `Genre` is created in code (`new Genre { Name = "Fighting" }`). Without it, a non-nullable `string` with no value would cause a compiler warning.
+- **Genre as its own entity:** in the DTOs, `Genre` is just a string. In the data model, it's a separate **`Genre` table**, so each genre is stored once and games refer to it. That's a **relationship** between the two tables:
+  - **`GenreId`:** the **foreign key**, the id of the game's genre. This is what's stored in the `Games` table.
+  - **`Genre?`:** a **navigation property** to the related `Genre` object, so the code can use `game.Genre.Name`. It's nullable because EF Core only fills it when the genre is loaded along with the game.
+
+| Entity | Table | Columns |
+| --- | --- | --- |
+| `Genre` | `Genres` | `Id`, `Name` |
+| `Game` | `Games` | `Id`, `Name`, `GenreId` (foreign key to `Genres`), `Price`, `ReleaseDate` |
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
