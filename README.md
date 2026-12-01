@@ -882,7 +882,59 @@ public record class CreateGameDto(
 | `[StringLength(50)]` | The string can have at most 50 characters. |
 | `[Range(1, 100)]` | The number must be between 1 and 100. |
 
-Data annotations come from the **`System.ComponentModel.DataAnnotations`** namespace, which is built into .NET. Other common ones are `[MinLength]`, `[MaxLength]`, `[EmailAddress]`, `[Url]` and `[RegularExpression]`.
+Data annotations come from the **`System.ComponentModel.DataAnnotations`** namespace, which is built into .NET.
+
+##### All built-in validation attributes
+
+.NET 8 has about **20 built-in validation attributes**. All of them inherit from `ValidationAttribute`, and each accepts an `ErrorMessage` to replace the default message, like `[Required(ErrorMessage = "Give the game a name")]`.
+
+**Presence and size**
+
+| Attribute | Rule | Example |
+| --- | --- | --- |
+| `[Required]` | The value must be present. Strings can't be `null`, empty or only spaces (unless `AllowEmptyStrings = true`). | `[Required]` |
+| `[StringLength(max)]` | String length at most `max`, optionally at least `MinimumLength` | `[StringLength(50, MinimumLength = 3)]` |
+| `[MinLength(n)]` | String or collection has at least `n` characters/items | `[MinLength(3)]` |
+| `[MaxLength(n)]` | String or collection has at most `n` characters/items | `[MaxLength(50)]` |
+| `[Length(min, max)]` | String or collection length between `min` and `max` (new in .NET 8) | `[Length(3, 50)]` |
+
+**Values**
+
+| Attribute | Rule | Example |
+| --- | --- | --- |
+| `[Range(min, max)]` | Number (or date) between `min` and `max`, inclusive by default. .NET 8 adds `MinimumIsExclusive` / `MaximumIsExclusive`. | `[Range(1, 100)]` |
+| `[AllowedValues(...)]` | Must be one of the listed values (new in .NET 8) | `[AllowedValues("Fighting", "Sports")]` |
+| `[DeniedValues(...)]` | Must not be one of the listed values (new in .NET 8) | `[DeniedValues("Unknown")]` |
+| `[EnumDataType(typeof(T))]` | Must be a valid value of the enum `T` | `[EnumDataType(typeof(Genre))]` |
+| `[Compare("Other")]` | Must equal another property, like a password confirmation | `[Compare("Password")]` |
+
+**Formats**
+
+| Attribute | Rule | Example |
+| --- | --- | --- |
+| `[RegularExpression(pattern)]` | Must match the regex | `[RegularExpression(@"^[A-Z].*")]` |
+| `[EmailAddress]` | Looks like an email address (a loose check: it mainly needs an `@`) | `[EmailAddress]` |
+| `[Phone]` | Looks like a phone number | `[Phone]` |
+| `[Url]` | Is an `http`, `https` or `ftp` URL | `[Url]` |
+| `[CreditCard]` | Passes the credit card number checksum (Luhn) | `[CreditCard]` |
+| `[FileExtensions(Extensions = ...)]` | A file name ends with one of the extensions | `[FileExtensions(Extensions = "png,jpg")]` |
+| `[Base64String]` | Is valid Base64 text (new in .NET 8) | `[Base64String]` |
+| `[DataType(DataType.X)]` | Mostly describes the kind of data (date, password, currency...) for UIs. It only validates a few types. | `[DataType(DataType.Date)]` |
+
+**Custom rules**
+
+| Option | Use |
+| --- | --- |
+| `[CustomValidation(typeof(T), "Method")]` | Calls a static method you write to validate the value |
+| Your own attribute | Inherit from `ValidationAttribute` and override `IsValid` to make a reusable rule |
+| `IValidatableObject` | Implement it on the DTO to validate several properties together (like "end date after start date") |
+
+##### Attributes that don't validate
+
+The same namespace (and `System.ComponentModel.DataAnnotations.Schema`) also has attributes that only **describe** data. They're used by UIs or by Entity Framework Core, not by validation:
+
+- **Display:** `[Display]`, `[DisplayFormat]`, `[Editable]`, `[ScaffoldColumn]`, `[UIHint]`
+- **Database mapping (EF Core):** `[Key]`, `[Timestamp]`, `[ConcurrencyCheck]`, `[Table]`, `[Column]`, `[NotMapped]`, `[ForeignKey]`, `[InverseProperty]`, `[DatabaseGenerated]`
 
 Minimal APIs in .NET 8 don't check data annotations on their own. The **`MinimalApis.Extensions`** NuGet package adds that:
 
