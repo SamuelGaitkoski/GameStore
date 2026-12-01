@@ -1483,6 +1483,54 @@ With those options, the context can **connect to the database** and **map the en
 
 So it should live **outside the codebase**. Where to put it is answered by the **ASP.NET Core configuration system**.
 
+### The ASP.NET Core configuration system
+
+ASP.NET Core reads configuration from **many sources** and combines them into one object, **`IConfiguration`**. The app reads values from `IConfiguration` without caring which source they came from:
+
+```
+   appsettings.json ─┐
+ Command line args ──┤
+Environment variables┼──▶  IConfiguration  ──▶  REST API  ──▶  Database
+      User secrets ──┤      (connection           (connection
+     Cloud sources ──┘       string)               string)
+```
+
+| Source | Use |
+| --- | --- |
+| `appsettings.json` | Settings that aren't secret. **Never store credentials here**: it's committed with the code. |
+| Command-line arguments | Values passed when starting the app, like `dotnet run --ConnectionStrings:GameStore="..."` |
+| Environment variables | Values set on the machine or container, common in production |
+| **User secrets** | **Use this if the connection string includes secrets** during development. They're stored on your machine, outside the project folder, so they're never committed. |
+| **Cloud sources** | Secret stores in the cloud for production, like **Azure Key Vault**, AWS Secrets Manager or Google Secret Manager |
+
+If the same key is in several sources, the one loaded **later wins** (see the order in the **Configuration (appsettings.json)** section).
+
+### Reading the connection string from appsettings.json
+
+The connection string has no secrets, so it moved to **`appsettings.json`**, in a **`ConnectionStrings`** section:
+
+```json
+{
+  "Logging": { ... },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "GameStore": "Data Source=GameStore.db"
+  }
+}
+```
+
+`Program.cs` now reads it from configuration instead of hard-coding it:
+
+```csharp
+var connString = builder.Configuration.GetConnectionString("GameStore");
+builder.Services.AddSqlite<GameStoreContext>(connString);
+```
+
+- **`builder.Configuration`** is the app's `IConfiguration`, already loaded with all the sources by `WebApplication.CreateBuilder(args)`.
+- **`GetConnectionString("GameStore")`** is a shortcut for reading `ConnectionStrings:GameStore`.
+
+The connection string can now change per environment (with `appsettings.Development.json`, an environment variable or user secrets) without touching the code.
+
 **Where the database file goes.** `Data Source=GameStore.db` is a **relative path**, so the file is created in the app's working directory. When the app runs with `dotnet run` (or `F5`) from the project folder, and when the EF Core tools run there, that's the **root of the project**: `GameStore.Api/GameStore.db`. That's why the connection string is just the file name.
 
 ### Creating the database with migrations
