@@ -792,6 +792,8 @@ app.MapPut("games/{id}", (int id, UpdateGameDto updatedGame) =>
 
 `PUT` faces the same situation as `GET /games/{id}` when the game can't be found. If no game has that id, `FindIndex` returns **`-1`**, and `games[-1]` would throw an `ArgumentOutOfRangeException`, so the client would get a `500 Internal Server Error`. The `if (index == -1)` check returns **`404 Not Found`** first, before touching the list.
 
+In REST terms, `404` isn't clearly the best answer for a `PUT`. The HTTP standard defines `PUT` as "create or replace the resource at this URI", so a `PUT` to an id that doesn't exist could **create** the game there and return **`201 Created`** (often called an **upsert**). That fits APIs where the client chooses the ids. In GameStore the **server assigns the ids**, so letting clients create games at any id they pick doesn't fit well, and `POST /games` is the way to create games. Returning `404 Not Found` keeps things simple and clear for this API.
+
 To delete a game, the `DELETE` endpoint only needs the id from the route:
 
 ```csharp
