@@ -1194,6 +1194,47 @@ It's only "syntactic sugar": the method doesn't really become part of `WebApplic
 
 Extension methods are everywhere in .NET. **`MapGet`, `MapPost`, `MapPut` and `MapDelete` are extension methods too**, defined by ASP.NET Core on `IEndpointRouteBuilder`, and LINQ methods like `Where` and `Select` are extension methods on collections.
 
+## Database: Entity Framework Core
+
+### Why a database
+
+Until now, the games live in an **in-memory list**, so every change is lost when the app stops. The next step is to move away from that list and introduce a proper **database**, so the data is **persisted beyond the lifetime of the application**. Creating a game will store it in the database, and getting games will query the database.
+
+The API uses **Entity Framework Core (EF Core)** for that.
+
+### The problem: C# and SQL speak different languages
+
+The API is written in **C#**, but a relational database server only understands **SQL** (Structured Query Language). They don't speak the same language. Without help, every operation would look like this:
+
+```
+ API request ──▶ C# code builds a SQL query ──▶ Database server runs it
+                                                        │
+ API response ◀── C# code turns the rows into objects ◀─┘
+```
+
+1. The C# code translates the API request into a carefully crafted **SQL query**.
+2. It sends that query to the **database server**, which executes it.
+3. The C# code reads back any resulting **rows** and translates them into the matching API response.
+
+For example, `GET /games/1` would need something like:
+
+```sql
+SELECT Id, Name, Genre, Price, ReleaseDate
+FROM Games
+WHERE Id = 1;
+```
+
+and then code to copy each column of the row into a `GameDto`.
+
+Doing all this by hand has several problems:
+
+- **A new language to learn:** SQL, on top of C#.
+- **A lot of data access code:** opening connections, building queries, reading rows, and more code to get good performance out of it.
+- **Error-prone:** it's very easy to make mistakes when translating things from one side to the other, like a misspelled column name or a wrong type, and many of those only show up at run time.
+- **Keeping things in sync by hand:** the C# models and the database tables must match. Every change to one has to be repeated manually in the other.
+
+This is where **ORMs** make a big difference.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
