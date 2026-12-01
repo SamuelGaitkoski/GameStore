@@ -768,6 +768,11 @@ app.MapPut("games/{id}", (int id, UpdateGameDto updatedGame) =>
 {
     var index = games.FindIndex(game => game.Id == id);
 
+    if (index == -1)
+    {
+        return Results.NotFound();
+    }
+
     games[index] = new GameDto(
         id,
         updatedGame.Name,
@@ -785,7 +790,7 @@ app.MapPut("games/{id}", (int id, UpdateGameDto updatedGame) =>
 - **`games[index] = new GameDto(...)`** replaces the whole object at that position with a new `GameDto`. It keeps the `id` from the URI and takes everything else from the body. Since `GameDto` is an immutable record, the game is replaced rather than changed property by property.
 - **`Results.NoContent()`** returns **`204 No Content`**, the convention for a successful update.
 
-If no game has that id, `FindIndex` returns `-1`, and `games[-1]` throws an error. Handling that case with `404 Not Found` comes later in the course.
+`PUT` faces the same situation as `GET /games/{id}` when the game can't be found. If no game has that id, `FindIndex` returns **`-1`**, and `games[-1]` would throw an `ArgumentOutOfRangeException`, so the client would get a `500 Internal Server Error`. The `if (index == -1)` check returns **`404 Not Found`** first, before touching the list.
 
 To delete a game, the `DELETE` endpoint only needs the id from the route:
 
