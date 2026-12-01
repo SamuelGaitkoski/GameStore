@@ -911,6 +911,8 @@ app.MapGamesEndpoints();                     // how it's called
 GamesEndpoints.MapGamesEndpoints(app);       // what the compiler turns it into
 ```
 
+The **`this`** keyword is what turns the method into an extension method. Without `this`, it's an ordinary static method, and it has to be called as `GamesEndpoints.MapGamesEndpoints(app)`. With `this`, it can be called as `app.MapGamesEndpoints()`. The method and its class also have to be `static`, but those alone don't make it an extension method.
+
 It's only "syntactic sugar": the method doesn't really become part of `WebApplication`, and it can only use what's public on `app`. The namespace with the extension method has to be imported (`using`) for it to show up.
 
 Extension methods are everywhere in .NET. **`MapGet`, `MapPost`, `MapPut` and `MapDelete` are extension methods too**, defined by ASP.NET Core on `IEndpointRouteBuilder`, and LINQ methods like `Where` and `Select` are extension methods on collections.
