@@ -693,6 +693,23 @@ app.MapGet("games/{id}", (int id) => games.Find(game => game.Id == id));
 - ASP.NET Core **binds** the route value to the handler parameter with the same name, `int id`, and converts it to an `int`.
 - **`games.Find(...)`** returns the first game whose `Id` matches, or `null` if none does.
 
+When no game has that id, returning `games.Find(...)` directly would send **`200 OK` with a `null` body**. That's wrong: `200` says the request worked, and `null` gives the client nothing useful. The convention when an item isn't found is **`404 Not Found`**:
+
+```csharp
+// GET /games/{id}
+app.MapGet("games/{id}", (int id) =>
+{
+    GameDto? game = games.Find(game => game.Id == id);
+
+    return game is null ? Results.NotFound() : Results.Ok(game);
+})
+.WithName(GetGameEndpointName);
+```
+
+- **`GameDto?`:** the `?` marks the variable as **nullable**, since `Find` can return `null`.
+- **`game is null ? ... : ...`** is the **conditional (ternary) operator**: if the game wasn't found, return `Results.NotFound()` (**`404 Not Found`**). Otherwise return `Results.Ok(game)` (**`200 OK`** with the game as JSON).
+- Both branches return an `IResult`, so the handler can send a different status depending on the case.
+
 To create a game, the `POST` endpoint receives the game in the **request body** and converts the `CreateGameDto` into a `GameDto`:
 
 ```csharp
