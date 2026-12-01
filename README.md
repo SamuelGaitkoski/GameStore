@@ -1279,6 +1279,15 @@ To add database support with EF Core, the first step is to define the classes th
 
 Using the DTOs for this would be a bad idea. The DTOs represent the **contract between the API and its clients**, which should stay stable: clients depend on that exact shape of JSON. The data model, on the other hand, follows how the data is **stored**, and it changes as the database evolves (new columns, relationships between tables, and so on). Keeping them separate means the database can change without breaking clients, and the contract can stay the same.
 
+| | DTOs (`Dtos/`) | Entities (`Entities/`) |
+| --- | --- | --- |
+| Represent | The contract with clients | The data model in the database |
+| Type | Immutable records | Mutable classes |
+| Used for | JSON sent to and from clients | Rows that EF Core reads and saves |
+| Genre | A plain `string` | A `Genre` entity, linked through `GenreId` |
+
+The endpoints convert between the two: a `CreateGameDto` becomes a `Game` entity before it's saved, and a `Game` entity becomes a `GameDto` before it's returned. This is called **mapping entities to DTOs**.
+
 The entities live in the **`Entities`** folder.
 
 `Entities/Genre.cs`:
