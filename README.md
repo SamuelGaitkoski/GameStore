@@ -1235,6 +1235,44 @@ Doing all this by hand has several problems:
 
 This is where **ORMs** make a big difference.
 
+### What is an ORM?
+
+**ORM** stands for **Object-Relational Mapping**. The two sides it connects are:
+
+- An **object-oriented program**, like the C# API, which works with **objects** (classes, records, properties).
+- A **relational database**, which stores data in **tables** (rows and columns).
+
+Instead of writing custom code to map objects to tables every time data is sent to or received from the database, a **map** between them is set up once. The program keeps working with objects, while another component, the **object-relational mapper**, takes care of transforming objects into tables and back.
+
+| C# (objects) | Database (tables) |
+| --- | --- |
+| Class | Table |
+| Property | Column |
+| Object (instance) | Row |
+
+**Object-relational mapping** is a technique for converting data between a relational database and an object-oriented program.
+
+### What is Entity Framework Core?
+
+ASP.NET Core includes a great ORM framework: **Entity Framework Core (EF Core)**. It's a **lightweight, extensible, open source and cross-platform object-relational mapper for .NET**.
+
+```
+              C# code                     SQL statements
+ REST API  ─────────────▶  EF Core  ─────────────────────▶  Database
+           ◀─────────────           ◀─────────────────────
+          Resulting objects              Resulting data
+```
+
+The API sends **C# code** to EF Core. EF Core turns it into **SQL statements** for the database, takes the **resulting data**, and gives the API back **resulting objects**. With EF Core, all the data access tasks are done in the familiar **C# language**.
+
+Benefits:
+
+- **No need to learn a new language:** queries are written in C#, and EF Core generates the SQL.
+- **Minimal data access code (LINQ):** queries use **LINQ** (Language Integrated Query), like `dbContext.Games.Where(game => game.Price < 20)`, instead of hand-written SQL and row-reading code.
+- **Tooling to keep C# models in sync with database tables:** **migrations** create and update the tables from the C# classes, so they don't have to be kept in sync by hand.
+- **Change tracking:** EF Core tracks changes made to the objects it loaded, and saves only what changed when `SaveChanges` is called.
+- **Multiple database providers:** the same C# models work with other relational databases, like SQLite, SQL Server, PostgreSQL or MySQL, by switching the **provider**. This course uses SQLite.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
