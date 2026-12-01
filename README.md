@@ -1468,6 +1468,59 @@ app.Run();
 - **The connection string** `"Data Source=GameStore.db"` tells SQLite which file holds the database: `GameStore.db`, in the folder the app runs from. SQLite creates the file if it doesn't exist.
 - Services must be registered **before** `builder.Build()`. After that, the list of services is fixed.
 
+**Where the database file goes.** `Data Source=GameStore.db` is a **relative path**, so the file is created in the app's working directory. When the app runs with `dotnet run` (or `F5`) from the project folder, and when the EF Core tools run there, that's the **root of the project**: `GameStore.Api/GameStore.db`. That's why the connection string is just the file name.
+
+### Creating the database with migrations
+
+The database is created with an EF Core **migration**: C# code, generated from the entities and the `DbContext`, that creates or changes the database schema (tables, columns, keys). Migrations are the tooling that keeps the C# models and the database tables in sync.
+
+**1. The tools.** Migrations are created with the **EF Core CLI tools** (`dotnet ef`), installed once per machine:
+
+```bash
+dotnet tool install --global dotnet-ef
+```
+
+They also need the **design package** in the project, at the same version as EF Core (run in `GameStore.Api`):
+
+```bash
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 8.0.2
+```
+
+It's added with `<PrivateAssets>all</PrivateAssets>`, which means it's only used at **design time** by the tools, not shipped with the app.
+
+**2. Create the migration** (run in `GameStore.Api`):
+
+```bash
+dotnet ef migrations add InitialCreate --output-dir Data/Migrations
+```
+
+- **`InitialCreate`** is the migration's name.
+- **`--output-dir Data/Migrations`** puts the files next to the `DbContext`.
+
+It generates three files in `Data/Migrations`:
+
+| File | What it holds |
+| --- | --- |
+| `<timestamp>_InitialCreate.cs` | **`Up()`** creates the `Genres` and `Games` tables, the foreign key and an index. **`Down()`** drops them, to undo the migration. |
+| `<timestamp>_InitialCreate.Designer.cs` | Metadata about the model at the time of this migration |
+| `GameStoreContextModelSnapshot.cs` | A snapshot of the current model, used to work out what changed for the next migration |
+
+**3. Apply the migration** to create the database:
+
+```bash
+dotnet ef database update
+```
+
+That creates `GameStore.db` with three tables:
+
+- **`Genres`:** `Id` (primary key, auto-increment) and `Name`
+- **`Games`:** `Id` (primary key, auto-increment), `Name`, `GenreId` (foreign key to `Genres.Id`), `Price` and `ReleaseDate`
+- **`__EFMigrationsHistory`:** EF Core's record of which migrations have been applied
+
+SQLite has few column types, so `decimal` and `DateOnly` are stored as `TEXT`, and EF Core converts them back when reading.
+
+**The migrations are committed, but the database file isn't.** `GameStore.db` (and SQLite's temporary `-shm` and `-wal` files) are in `.gitignore`: anyone can recreate the database from the migrations with `dotnet ef database update`.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
