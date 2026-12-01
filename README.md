@@ -1574,6 +1574,30 @@ It generates three files in `Data/Migrations`:
 | `<timestamp>_InitialCreate.Designer.cs` | Metadata about the model at the time of this migration |
 | `GameStoreContextModelSnapshot.cs` | A snapshot of the current model, used to work out what changed for the next migration |
 
+**`Up` and `Down`.** Every migration class has two methods:
+
+- **`Up()`** moves the database **forward**: it applies the changes of this migration. When the database is missing migrations, EF Core runs their `Up()` methods in order until the database is up to date. For `InitialCreate`, `Up()` creates the `Genres` and `Games` tables.
+- **`Down()`** moves the database **back** to the state it was in before this migration, undoing what `Up()` did. For `InitialCreate`, `Down()` drops the `Games` and `Genres` tables.
+
+```csharp
+public partial class InitialCreate : Migration
+{
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.CreateTable(name: "Genres", /* ... */);
+        migrationBuilder.CreateTable(name: "Games", /* ... */);
+    }
+
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropTable(name: "Games");
+        migrationBuilder.DropTable(name: "Genres");
+    }
+}
+```
+
+`Down()` runs when the database is updated to an **earlier** migration: `dotnet ef database update <MigrationName>` goes back to that migration, and `dotnet ef database update 0` undoes every migration.
+
 **3. Apply the migration** to create the database:
 
 ```bash
