@@ -425,6 +425,8 @@ public record class UpdateGameDto(
 
 Like `CreateGameDto`, it has **no `Id`**: the id of the game being updated comes from the URI (`PUT /games/1`), not from the body.
 
+`PUT /games/1` means **"replace the game with id 1 with whatever I'm sending"**. `PUT` is a **full replacement**: the client sends the complete resource, and every property is overwritten with the values in the body. A property left out of the body isn't kept; it's replaced too (with an empty or default value). To change only some properties, the HTTP method is `PATCH` (partial update), which this course doesn't use.
+
 `UpdateGameDto` has the same properties as `CreateGameDto` right now, but it's still a separate record. The convention is to **keep contracts separate, with one DTO per operation**:
 
 - Each operation can **change on its own**. For example, the update might later allow fewer fields, or create might need a field update doesn't, without one affecting the other.
