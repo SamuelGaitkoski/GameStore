@@ -630,6 +630,18 @@ List<GameDto> games = [
 
 The list lives in the app's memory, so any changes are lost when the app stops. It will be replaced by a database with Entity Framework Core later in the course.
 
+#### Concurrency
+
+This list wouldn't be safe in production, because **`List<T>` isn't thread-safe**. ASP.NET Core handles requests in parallel on multiple threads, so several requests can change the list at the same time:
+
+- Two `PUT` requests for the same game can overwrite each other, and one update is lost.
+- Two `POST` requests can both read `games.Count + 1` and create two games with the **same id**.
+- A `POST` adding a game while another request reads or changes the list can corrupt it or throw an error.
+
+Thread-safe alternatives exist, like the collections in `System.Collections.Concurrent` (`ConcurrentBag<T>`, or `ConcurrentDictionary<int, GameDto>` keyed by id, which fits replacing a game by id better), or a `lock` around each change. In a real app, the database handles concurrent changes.
+
+The in-memory list is only a **starting point** to get the API working, so it stays as it is for now.
+
 ### `app` is the host
 
 `app` is our **host**. It's a `WebApplication`, which does three jobs at once:
