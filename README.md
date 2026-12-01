@@ -813,6 +813,28 @@ app.MapDelete("games/{id}", (int id) =>
 
 Deleting an id that doesn't exist also returns `204 No Content`. The end result is the same either way (the game isn't there), which makes `DELETE` **idempotent**: sending it once or many times has the same effect.
 
+#### Invalid input
+
+Right now the API doesn't check the input. A `POST` without a required element, like `name`, still creates the game:
+
+```http
+POST http://localhost:5277/games
+Content-Type: application/json
+
+{ "genre": "Kids and Family", "price": 19.99, "releaseDate": "2011-11-18" }
+```
+
+```http
+HTTP/1.1 201 Created
+Location: http://localhost:5277/games/4
+
+{ "id": 4, "name": null, "genre": "Kids and Family", "price": 19.99, "releaseDate": "2011-11-18" }
+```
+
+The API allowed an **invalid resource** to be created, with `null` as its name. Even though `Name` is a non-nullable `string` in `CreateGameDto`, the JSON deserializer doesn't enforce that, so a missing property just becomes `null`. The same applies to `PUT` with `UpdateGameDto`.
+
+That's not correct. When the input is invalid, the API should reject it with **`400 Bad Request`** and a **validation error** that says what's wrong, and nothing should be created or changed.
+
 #### The `Results` class
 
 **`Results`** is a built-in ASP.NET Core class with many **pre-built responses**. Each method sets the right status code (and headers) for you, so there's no need to specify the status of the response manually:
