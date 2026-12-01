@@ -1537,13 +1537,15 @@ The connection string can now change per environment (with `appsettings.Developm
 
 ### Creating the database with migrations
 
-The database is created with an EF Core **migration**: C# code, generated from the entities and the `DbContext`, that creates or changes the database schema (tables, columns, keys). Migrations are the tooling that keeps the C# models and the database tables in sync.
+At this point the app is ready to talk to the database, but the database itself has to be created. That's done with **migrations**: the EF Core process that takes the entities that make up the data model and turns them into the **corresponding tables** in the database, properly mapped to those objects. A migration is C# code, generated from the entities and the `DbContext`, that creates or changes the database schema (tables, columns, keys). Migrations are the tooling that keeps the C# models and the database tables in sync.
 
-**1. The tools.** Migrations are created with the **EF Core CLI tools** (`dotnet ef`), installed once per machine:
+**1. The tools.** Migrations are created with the **`dotnet-ef`** tool (the EF Core CLI tools), which runs all sorts of EF Core tasks against the app: creating and removing migrations, updating the database, inspecting the `DbContext` and more. It's a **.NET tool** from NuGet, installed once per machine (`--global`), at the version the course uses:
 
 ```bash
-dotnet tool install --global dotnet-ef
+dotnet tool install --global dotnet-ef --version 8.0.2
 ```
+
+If another version is already installed, change it with `dotnet tool update --global dotnet-ef --version 8.0.2` (add `--allow-downgrade` when going to an older version). `dotnet ef --version` shows the installed version.
 
 They also need the **design package** in the project, at the same version as EF Core (run in `GameStore.Api`):
 
