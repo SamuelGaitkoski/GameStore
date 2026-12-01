@@ -1526,7 +1526,7 @@ var connString = builder.Configuration.GetConnectionString("GameStore");
 builder.Services.AddSqlite<GameStoreContext>(connString);
 ```
 
-- **`builder.Configuration`** is the app's `IConfiguration`, already loaded with all the sources by `WebApplication.CreateBuilder(args)`.
+- **`builder.Configuration`** gives access to the app's configuration object. Its type is `ConfigurationManager`, which implements **`IConfiguration`**. It collects the configuration from **every source configured for the app** (`appsettings.json`, `appsettings.{Environment}.json`, user secrets, environment variables and command-line arguments), already loaded by `WebApplication.CreateBuilder(args)`. Reading a value gets it from whichever source wins.
 - **`ConnectionStrings`** is a **section** of `appsettings.json` (a JSON object), and **`GameStore`** is a **key** inside it, with the connection string as its **value**. A section can hold several keys, like one connection string per database.
 - Configuration joins nested keys with a **colon** (`:`), so the full key is **`ConnectionStrings:GameStore`**. It could also be read as `builder.Configuration["ConnectionStrings:GameStore"]`.
 - **`GetConnectionString("GameStore")`** is a shortcut for reading `ConnectionStrings:GameStore`: it looks for the key inside the `ConnectionStrings` section.
