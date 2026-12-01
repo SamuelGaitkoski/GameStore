@@ -710,6 +710,17 @@ app.MapGet("games/{id}", (int id) =>
 - **`game is null ? ... : ...`** is the **conditional (ternary) operator**: if the game wasn't found, return `Results.NotFound()` (**`404 Not Found`**). Otherwise return `Results.Ok(game)` (**`200 OK`** with the game as JSON).
 - Both branches return an `IResult`, so the handler can send a different status depending on the case.
 
+Both sides of the ternary **must have the same type**. Mixing an `IResult` on one side with the game itself on the other doesn't compile:
+
+```csharp
+// ❌ Compile error
+return game is null ? Results.NotFound() : game;
+```
+
+> CS0173: Type of conditional expression cannot be determined because there is no implicit conversion between 'IResult' and 'GameDto'
+
+That's why the game is wrapped in `Results.Ok(game)`: now both sides are `IResult`, and the handler always returns one type.
+
 To create a game, the `POST` endpoint receives the game in the **request body** and converts the `CreateGameDto` into a `GameDto`:
 
 ```csharp
