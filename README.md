@@ -882,7 +882,15 @@ app.Run();
 ```
 
 - **`MapGamesEndpoints` extends `WebApplication`**, so a single call in `Program.cs` maps all the endpoints the API needs for games.
-- **`static readonly List<GameDto> games`:** the list is now a **field** of the class. `static` because the class is static, so there's one list for the whole app. `readonly` means the field can't be pointed to a different list, though the list's contents can still change.
+- **`private static readonly List<GameDto> games`:** in `Program.cs` the list was a local variable. In a class it's a **field**, so it gets proper **modifiers**:
+
+  | Modifier | Why |
+  | --- | --- |
+  | `private` | Only code inside `GamesEndpoints` can use the list. Other classes have to go through the endpoints. |
+  | `static` | A static class can only have static members, and it means there's **one list for the whole app**, shared by every request. |
+  | `readonly` | The field can only be assigned where it's declared, so it can't be pointed to a different list later. The list's **contents** can still change (`Add`, `RemoveAll`, replacing items). |
+
+  The constant `GetGameEndpointName` needs no extra modifiers: a `const` is static automatically, and class members without an access modifier are `private` by default.
 - **`return app;`** returns the same `WebApplication`, so calls can be chained, like `app.MapGamesEndpoints().MapOtherEndpoints()`.
 - **`using GameStore.Api.Endpoints;`** in `Program.cs` makes the extension method visible.
 
