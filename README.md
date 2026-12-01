@@ -881,10 +881,31 @@ app.MapGamesEndpoints();
 app.Run();
 ```
 
-- **Extension method:** a static method in a **static class** whose first parameter has **`this`** in front (`this WebApplication app`). It can then be called as if it were a method of that type: `app.MapGamesEndpoints()`, instead of `GamesEndpoints.MapGamesEndpoints(app)`.
+- **`MapGamesEndpoints` extends `WebApplication`**, so a single call in `Program.cs` maps all the endpoints the API needs for games.
 - **`static readonly List<GameDto> games`:** the list is now a **field** of the class. `static` because the class is static, so there's one list for the whole app. `readonly` means the field can't be pointed to a different list, though the list's contents can still change.
 - **`return app;`** returns the same `WebApplication`, so calls can be chained, like `app.MapGamesEndpoints().MapOtherEndpoints()`.
 - **`using GameStore.Api.Endpoints;`** in `Program.cs` makes the extension method visible.
+
+#### What is an extension method?
+
+An **extension method** adds a new method to an **existing type** without changing that type's code or creating a subclass. `WebApplication` is part of ASP.NET Core, so its code can't be edited, but an extension method can still add `MapGamesEndpoints` to it.
+
+To write one:
+
+1. Put it in a **`static` class** (`GamesEndpoints`).
+2. Make the method **`static`**.
+3. Put **`this`** before the first parameter. Its type is the type being extended: `this WebApplication app`.
+
+Then it can be called as if it were one of that type's own methods:
+
+```csharp
+app.MapGamesEndpoints();                     // how it's called
+GamesEndpoints.MapGamesEndpoints(app);       // what the compiler turns it into
+```
+
+It's only "syntactic sugar": the method doesn't really become part of `WebApplication`, and it can only use what's public on `app`. The namespace with the extension method has to be imported (`using`) for it to show up.
+
+Extension methods are everywhere in .NET. **`MapGet`, `MapPost`, `MapPut` and `MapDelete` are extension methods too**, defined by ASP.NET Core on `IEndpointRouteBuilder`, and LINQ methods like `Where` and `Select` are extension methods on collections.
 
 ## What this course covers
 
