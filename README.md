@@ -1687,7 +1687,7 @@ app.Run();
 ```
 
 - **`MigrateDb`** is an **extension method** on `WebApplication`, like `MapGamesEndpoints`, so `Program.cs` stays clean.
-- **`app.Services.CreateScope()`** creates a **scope**: a short-lived container for services. The `DbContext` is a **scoped** service (one instance per scope, normally one per HTTP request). At startup there's no request, so a scope is created by hand. **`using var`** disposes the scope, and the context with it, when the method ends.
+- **`app.Services.CreateScope()`** creates a **scope**: a short-lived container for services. Everything that has to do with the database uses a **scoped lifetime**: `AddSqlite` registers `GameStoreContext` as a **scoped** service, so there's one instance per scope (normally one per HTTP request). That's why the context **can't be taken directly** from `app.Services`. In Development, ASP.NET Core even throws an error for that: *Cannot resolve scoped service 'GameStoreContext' from root provider*. At startup there's no request, so a scope is provisioned by hand, and then the code can start interacting with the database. **`using var`** disposes the scope, and the context with it, when the method ends. Dependency injection and service lifetimes are covered in more detail later.
 - **`GetRequiredService<GameStoreContext>()`** asks dependency injection for the context, created with the options from `AddSqlite`. It throws if the service isn't registered.
 - **`dbContext.Database.Migrate()`** does the same as `dotnet ef database update`: it compares `__EFMigrationsHistory` with the migrations in the project, and applies the missing ones. If the database file doesn't exist, it creates it.
 
