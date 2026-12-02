@@ -1694,7 +1694,7 @@ app.Run();
   | --- | --- | --- |
   | **Register** | `builder.Services.AddSqlite<GameStoreContext>(...)` in `Program.cs` | The service container learns about the type and how to create it |
   | **Request** | `scope.ServiceProvider.GetRequiredService<GameStoreContext>()` | The container creates (or reuses, within the scope) an instance and hands it over |
-- **`dbContext.Database.Migrate()`** does the same as `dotnet ef database update`: it compares `__EFMigrationsHistory` with the migrations in the project, and applies the missing ones. If the database file doesn't exist, it creates it.
+- **`dbContext.Database`** gives access to the **database itself** (a `DatabaseFacade`), for database-level operations rather than working with entities: applying migrations, creating or deleting the database, transactions, running raw SQL. From there, **`Migrate()`** does the same as `dotnet ef database update`: it compares `__EFMigrationsHistory` with the migrations in the project, and applies the missing ones. If the database file doesn't exist, it creates it.
 
 Creating new migrations still needs `dotnet ef migrations add <Name>`. Only **applying** them is now automatic.
 
