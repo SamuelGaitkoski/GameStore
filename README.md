@@ -1688,7 +1688,12 @@ app.Run();
 
 - **`MigrateDb`** is an **extension method** on `WebApplication`, like `MapGamesEndpoints`, so `Program.cs` stays clean.
 - **`app.Services.CreateScope()`** creates a **scope**: a short-lived container for services. Everything that has to do with the database uses a **scoped lifetime**: `AddSqlite` registers `GameStoreContext` as a **scoped** service, so there's one instance per scope (normally one per HTTP request). That's why the context **can't be taken directly** from `app.Services`. In Development, ASP.NET Core even throws an error for that: *Cannot resolve scoped service 'GameStoreContext' from root provider*. At startup there's no request, so a scope is provisioned by hand, and then the code can start interacting with the database. **`using var`** disposes the scope, and the context with it, when the method ends. Dependency injection and service lifetimes are covered in more detail later.
-- **`GetRequiredService<GameStoreContext>()`** asks dependency injection for the context, created with the options from `AddSqlite`. It throws if the service isn't registered.
+- **`GetRequiredService<GameStoreContext>()`** uses the scope to ask ASP.NET Core's **service container** for an instance of a registered service, here the context. This works because of the `AddSqlite` line in `Program.cs`: it **registers** `GameStoreContext` in the service container, so ASP.NET Core **knows about the type** and is ready to **provide an instance** whenever one is requested. The instance is created with the options from `AddSqlite`. `GetRequiredService` throws if the service isn't registered.
+
+  | Step | Where | What happens |
+  | --- | --- | --- |
+  | **Register** | `builder.Services.AddSqlite<GameStoreContext>(...)` in `Program.cs` | The service container learns about the type and how to create it |
+  | **Request** | `scope.ServiceProvider.GetRequiredService<GameStoreContext>()` | The container creates (or reuses, within the scope) an instance and hands it over |
 - **`dbContext.Database.Migrate()`** does the same as `dotnet ef database update`: it compares `__EFMigrationsHistory` with the migrations in the project, and applies the missing ones. If the database file doesn't exist, it creates it.
 
 Creating new migrations still needs `dotnet ef migrations add <Name>`. Only **applying** them is now automatic.
