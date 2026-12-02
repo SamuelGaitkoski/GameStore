@@ -1731,6 +1731,44 @@ app.Run();
 
 Creating new migrations still needs `dotnet ef migrations add <Name>`. Only **applying** them is now automatic.
 
+### Seeding genres (data seeding)
+
+Games belong to a **genre** (a game category), and the genres have to exist in the `Genres` table before any game can use them (because of the foreign key). They're populated with a very simple **data seeding** process, set up directly in `GameStoreContext`:
+
+```csharp
+protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<Genre>().HasData(
+        new { Id = 1, Name = "Fighting" },
+        new { Id = 2, Name = "Roleplaying" },
+        new { Id = 3, Name = "Sports" },
+        new { Id = 4, Name = "Racing" },
+        new { Id = 5, Name = "Kids and Family" }
+    );
+}
+```
+
+- **`OnModelCreating`** is a `DbContext` method EF Core calls while building the **model** (the map between the entities and the tables). Overriding it allows extra configuration with the **`ModelBuilder`**.
+- **`modelBuilder.Entity<Genre>().HasData(...)`** declares **seed data**: rows the `Genres` table must contain.
+- **Anonymous objects** (`new { Id = 1, Name = "Fighting" }`) are used instead of `new Genre { ... }`. They only need the values to insert.
+- **The `Id` has to be set explicitly.** Seed data is compared between migrations by its primary key, so EF Core needs a fixed id to know whether each row was added, changed or removed.
+
+Seed data becomes part of the model, so it's added to the database with a **migration**:
+
+```bash
+dotnet ef migrations add SeedGenres --output-dir Data/Migrations
+```
+
+Its `Up()` inserts the five genres (and its `Down()` deletes them). EF Core turns it into:
+
+```sql
+INSERT INTO "Genres" ("Id", "Name") VALUES (1, 'Fighting');
+INSERT INTO "Genres" ("Id", "Name") VALUES (2, 'Roleplaying');
+-- ...
+```
+
+No `dotnet ef database update` is needed: `MigrateDb` applies the migration **when the app starts**, so the genres are populated on startup. Changing the seed data later (adding a genre, renaming one) means adding another migration.
+
 ### Looking into the database (SQLite extension)
 
 The **SQLite** VS Code extension (alexcvzz) gives access to the database right from VS Code:
