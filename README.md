@@ -1806,6 +1806,79 @@ From there you can start looking into the database:
 
 Right after the migration the tables exist but are empty. They fill up once the API saves games and genres to the database.
 
+## Dependency injection (DI)
+
+Before the endpoints can start using the `GameStoreContext`, it's important to understand **dependency injection**, since that's how the context gets to them. `Program.cs` already uses it to register the context:
+
+```csharp
+builder.Services.AddSqlite<GameStoreContext>(connString);
+```
+
+### Dependencies
+
+A **dependency** is an object that another object needs to do its job. For example, a class that saves games needs a `GameStoreContext`, so `GameStoreContext` is one of its dependencies.
+
+### The problem: creating dependencies yourself
+
+The simplest approach is for the class to create its dependency with `new`:
+
+```csharp
+public class GamesService
+{
+    private readonly GameStoreContext dbContext = new GameStoreContext(/* options? */);
+}
+```
+
+That causes problems:
+
+- **The class has to know how to build the dependency**, including all of its own dependencies. Here it would need the `DbContextOptions`, which means knowing the connection string and the database provider.
+- **Tight coupling:** the class is tied to that exact implementation. Changing it (another database, another logger) means changing every class that creates it.
+- **Hard to test:** a test can't replace the real database with a fake one, because the class always creates the real one.
+- **Lifetimes are hard to manage:** every class creates its own instance, and nothing coordinates when instances are shared or disposed.
+
+### The solution: receive dependencies instead
+
+With dependency injection, the class **doesn't create** its dependencies. It **declares** what it needs, usually as constructor parameters, and **receives** them from outside:
+
+```csharp
+public class GamesService(GameStoreContext dbContext)
+{
+    // use dbContext
+}
+```
+
+Someone else creates the `GameStoreContext` and **injects** it. The class only knows it needs one. This idea of handing control over object creation to someone else is called **inversion of control (IoC)**.
+
+### The service container
+
+In ASP.NET Core, that "someone else" is the built-in **service container** (also called the DI container or IoC container), an `IServiceProvider`. It works in two steps:
+
+| Step | When | Code | What happens |
+| --- | --- | --- | --- |
+| **1. Register** | At startup, before `builder.Build()` | `builder.Services.AddSqlite<GameStoreContext>(connString)` | The container learns about the type, how to create it, and its **lifetime** |
+| **2. Resolve** | Whenever an instance is needed | A parameter of an endpoint, a constructor, or `GetRequiredService<T>()` | The container creates the instance (with all of its own dependencies) or reuses an existing one, and hands it over |
+
+So **registering** `GameStoreContext` means: ASP.NET Core now **knows about the type** and is **ready to provide an instance** of it whenever one is requested. Because the registration says "SQLite, with this connection string", the container also knows how to build the `DbContextOptions` that the context needs. The code that uses the context never deals with any of that.
+
+`builder.Services` is the **`IServiceCollection`** where registrations are made. `builder.Build()` turns it into the service provider (`app.Services`), and after that, no more services can be registered.
+
+### How endpoints receive services
+
+Minimal API handlers receive services as **parameters**. ASP.NET Core sees that a parameter's type is a registered service and **injects** an instance:
+
+```csharp
+group.MapGet("/", (GameStoreContext dbContext) => /* use dbContext */);
+```
+
+No `new`, no connection string: the endpoint just asks for a `GameStoreContext`. Classes receive services through their **constructor** in the same way.
+
+### Benefits
+
+- **Loose coupling:** classes depend on what they need, not on how it's built.
+- **One place to configure:** how a service is created is defined once, at registration. Changing it (like switching from SQLite to another database) only touches `Program.cs`.
+- **Testability:** tests can register or pass fake implementations.
+- **Managed lifetimes:** the container decides when to create, share and dispose instances, following each service's **lifetime** (transient, scoped or singleton). `GameStoreContext` is **scoped**, which is why `MigrateDb` creates a scope to get one.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
