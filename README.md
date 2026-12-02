@@ -1654,6 +1654,45 @@ Anyone can recreate the database from the migrations with `dotnet ef database up
 
 They're **needed while the database is in use**. SQLite creates and manages them automatically, so there's nothing to do with them by hand. Don't delete them while the app is running: the `-wal` file can hold changes that aren't in `GameStore.db` yet. When every connection closes, SQLite moves the changes into `GameStore.db`, and the extra files become empty or disappear. They're temporary, so they're excluded from git too.
 
+### Applying migrations automatically on startup
+
+To simplify things, a bit of code at **startup** applies any **missing migrations** when the app starts. That way there's no need to run `dotnet ef database update` every time a new migration is added: starting the app is enough.
+
+`Data/DataExtensions.cs`:
+
+```csharp
+using Microsoft.EntityFrameworkCore;
+
+namespace GameStore.Api.Data;
+
+public static class DataExtensions
+{
+    public static void MigrateDb(this WebApplication app)
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<GameStoreContext>();
+        dbContext.Database.Migrate();
+    }
+}
+```
+
+`Program.cs` calls it after mapping the endpoints, before running the app:
+
+```csharp
+app.MapGamesEndpoints();
+
+app.MigrateDb();
+
+app.Run();
+```
+
+- **`MigrateDb`** is an **extension method** on `WebApplication`, like `MapGamesEndpoints`, so `Program.cs` stays clean.
+- **`app.Services.CreateScope()`** creates a **scope**: a short-lived container for services. The `DbContext` is a **scoped** service (one instance per scope, normally one per HTTP request). At startup there's no request, so a scope is created by hand. **`using var`** disposes the scope, and the context with it, when the method ends.
+- **`GetRequiredService<GameStoreContext>()`** asks dependency injection for the context, created with the options from `AddSqlite`. It throws if the service isn't registered.
+- **`dbContext.Database.Migrate()`** does the same as `dotnet ef database update`: it compares `__EFMigrationsHistory` with the migrations in the project, and applies the missing ones. If the database file doesn't exist, it creates it.
+
+Creating new migrations still needs `dotnet ef migrations add <Name>`. Only **applying** them is now automatic.
+
 ### Looking into the database (SQLite extension)
 
 The **SQLite** VS Code extension (alexcvzz) gives access to the database right from VS Code:
