@@ -1814,40 +1814,62 @@ Before the endpoints can start using the `GameStoreContext`, it's important to u
 builder.Services.AddSqlite<GameStoreContext>(connString);
 ```
 
-### Dependencies
+### What is a dependency?
 
-A **dependency** is an object that another object needs to do its job. For example, a class that saves games needs a `GameStoreContext`, so `GameStoreContext` is one of its dependencies.
+Take two classes: **`MyService`** and **`MyLogger`**. `MyService` calls the **`LogThis`** method of `MyLogger` to log messages to a file whenever it performs an important operation.
+
+```
+ MyService ── LogThis("foo") ──▶ MyLogger
+                                 (dependency)
+```
+
+Since `MyService` uses functionality of `MyLogger`, like `LogThis`, **`MyLogger` is a dependency of `MyService`**. A **dependency** is an object that another object needs to do its job. In GameStore, for example, the code that saves games depends on `GameStoreContext`.
 
 ### The problem: creating dependencies yourself
 
-The simplest approach is for the class to create its dependency with `new`:
+To start using `MyLogger`, `MyService` creates an instance of it in its constructor, and then it can call `LogThis`:
 
 ```csharp
-public class GamesService
+public MyService()
 {
-    private readonly GameStoreContext dbContext = new GameStoreContext(/* options? */);
+    var logger = new MyLogger();
+    logger.LogThis("I'm Ready!");
 }
 ```
 
-That causes problems:
+At first glance this doesn't look like a problem. But suppose the author of `MyLogger` slightly modifies it, so that its constructor now needs a **`MyFileWritter`** object, because that's where the output file is defined. `MyService` has to change too:
 
-- **The class has to know how to build the dependency**, including all of its own dependencies. Here it would need the `DbContextOptions`, which means knowing the connection string and the database provider.
-- **Tight coupling:** the class is tied to that exact implementation. Changing it (another database, another logger) means changing every class that creates it.
-- **Hard to test:** a test can't replace the real database with a fake one, because the class always creates the real one.
-- **Lifetimes are hard to manage:** every class creates its own instance, and nothing coordinates when instances are shared or disposed.
+```csharp
+public MyService()
+{
+    var writter = new MyFileWritter("output.log");
+    var logger = new MyLogger(writter);
+    logger.LogThis("I'm Ready!");
+}
+```
+
+The change looks simple, but it reveals a few important problems:
+
+- **Tight coupling:** `MyService` is tightly coupled to the `MyLogger` dependency. Any change to `MyLogger` requires changes to `MyService`.
+- **It has to know how to build the dependency:** `MyService` needs to know how to construct and configure `MyLogger`. `MyFileWritter` is only needed by `MyLogger`, yet `MyService` has to create it and configure it with the right file for the output logs.
+- **Hard to test:** the `MyLogger` dependency can't be **mocked** or **stubbed** (replaced with a fake version for tests). Every test of `MyService` would create the real `output.log` file, which slows tests down, and that's assuming the tests even have a place where they can write files.
+
+The same would happen with `GameStoreContext`: a class creating it with `new` would need the `DbContextOptions`, which means knowing the connection string and the database provider.
+
+Fortunately, there's a better way to do this: **dependency injection**.
 
 ### The solution: receive dependencies instead
 
 With dependency injection, the class **doesn't create** its dependencies. It **declares** what it needs, usually as constructor parameters, and **receives** them from outside:
 
 ```csharp
-public class GamesService(GameStoreContext dbContext)
+public MyService(MyLogger logger)
 {
-    // use dbContext
+    logger.LogThis("I'm Ready!");
 }
 ```
 
-Someone else creates the `GameStoreContext` and **injects** it. The class only knows it needs one. This idea of handing control over object creation to someone else is called **inversion of control (IoC)**.
+Someone else creates the `MyLogger` (and the `MyFileWritter` it needs) and **injects** it. `MyService` only knows it needs a logger. If `MyLogger`'s constructor changes again, `MyService` doesn't change at all. The same goes for `GameStoreContext`: a class that needs it just receives one. This idea of handing control over object creation to someone else is called **inversion of control (IoC)**.
 
 ### The service container
 
