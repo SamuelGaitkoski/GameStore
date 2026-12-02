@@ -571,6 +571,8 @@ A level shows itself and everything **more severe**: `Warning` shows warnings, e
 
 **Simpler startup logs.** EF Core logs every SQL command it runs at `Information` level, under the **`Microsoft.EntityFrameworkCore.Database.Command`** category. When the migrations run at startup, that's every `CREATE TABLE` and the queries on `__EFMigrationsHistory`, which fills the terminal each time the app starts. The entry `"Microsoft.EntityFrameworkCore.Database.Command": "Warning"` configures a different log level for **that very specific namespace**: only warnings, errors and critical logs about database commands are shown, not the information logs. Everything else keeps its own level.
 
+With the entry, starting the app with an empty database only logs the **"Applying migration"** line, followed by the usual startup lines (the URL the app listens on, and so on). That's much simpler and cleaner than every SQL command. The entry is **optional**: it only keeps the command line as clean as possible, and it can be removed (or set to `Information`) when it's useful to see the SQL that EF Core runs.
+
 ## Launch profiles (launchSettings.json)
 
 `Properties/launchSettings.json` defines **launch profiles**. Each profile is a set of settings for running the app **locally**: which URLs it listens on, which environment variables it gets, and whether a browser opens. It's only used on your machine, not when the app is deployed.
