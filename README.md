@@ -1761,6 +1761,16 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 
   `base.OnModelCreating(modelBuilder)` calls the original method in `DbContext`. That method has nothing to configure, so the call is replaced with the seeding code.
 - **Very static data:** `HasData` is meant for **static data** that rarely changes, like the list of genres. Data that users create and change all the time, like games, goes through the API instead.
+
+`OnModelCreating` is an opportunity to **slightly modify the model** to the app's needs. Besides seed data, it's where the **Fluent API** configures things the conventions don't cover, like `modelBuilder.Entity<Game>().Property(game => game.Name).HasMaxLength(50)`.
+
+Seeding with `HasData` is only for **very simple** data, like a short list of categories. It doesn't fit data that needs **more complex operations**:
+
+- Every row needs a **fixed id**, and related data has to be linked by id by hand.
+- Any change to the data means a **new migration**.
+- It can't run logic, like reading files, calling services or creating different data per environment.
+
+For that kind of data, the usual approach is custom seeding code that runs at startup (for example next to `MigrateDb`), using the `DbContext` like any other code.
 - **`modelBuilder.Entity<Genre>().HasData(...)`** declares **seed data**: rows the `Genres` table must contain.
 - **Anonymous objects** (`new { Id = 1, Name = "Fighting" }`) are used instead of `new Genre { ... }`. They only need the values to insert.
 - **The `Id` has to be set explicitly.** Seed data is compared between migrations by its primary key, so EF Core needs a fixed id to know whether each row was added, changed or removed.
