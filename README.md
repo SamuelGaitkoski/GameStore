@@ -540,6 +540,37 @@ The `appsettings` files hold the app's **configuration**: settings that can chan
 
 Configuration can also come from other sources, which override the JSON files in this order (later wins): `appsettings.json` → `appsettings.{Environment}.json` → user secrets (Development only) → environment variables → command-line arguments.
 
+### Log levels
+
+The **`Logging:LogLevel`** section sets how much the app logs. Each entry is a **category** (usually a namespace) and the **minimum severity** to show for it:
+
+```json
+"Logging": {
+  "LogLevel": {
+    "Default": "Information",
+    "Microsoft.AspNetCore": "Warning",
+    "Microsoft.EntityFrameworkCore.Database.Command": "Warning"
+  }
+}
+```
+
+| Level | Meaning |
+| --- | --- |
+| `Trace` | Most detailed, for deep debugging |
+| `Debug` | Detailed information for development |
+| `Information` | General flow of the app |
+| `Warning` | Something unexpected, but the app keeps working |
+| `Error` | An operation failed |
+| `Critical` | A failure that needs immediate attention, like the app crashing |
+| `None` | No logs at all |
+
+A level shows itself and everything **more severe**: `Warning` shows warnings, errors and critical logs, but not information logs.
+
+- **`Default`** applies to every category that has no entry of its own.
+- The **most specific** matching category wins: `Microsoft.EntityFrameworkCore.Database.Command` beats `Default`.
+
+**Simpler startup logs.** EF Core logs every SQL command it runs at `Information` level, under the **`Microsoft.EntityFrameworkCore.Database.Command`** category. When the migrations run at startup, that's every `CREATE TABLE` and the queries on `__EFMigrationsHistory`, which fills the terminal each time the app starts. The entry `"Microsoft.EntityFrameworkCore.Database.Command": "Warning"` configures a different log level for **that very specific namespace**: only warnings, errors and critical logs about database commands are shown, not the information logs. Everything else keeps its own level.
+
 ## Launch profiles (launchSettings.json)
 
 `Properties/launchSettings.json` defines **launch profiles**. Each profile is a set of settings for running the app **locally**: which URLs it listens on, which environment variables it gets, and whether a browser opens. It's only used on your machine, not when the app is deployed.
