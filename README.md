@@ -1748,7 +1748,19 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 }
 ```
 
-- **`OnModelCreating`** is a `DbContext` method EF Core calls while building the **model** (the map between the entities and the tables). Overriding it allows extra configuration with the **`ModelBuilder`**.
+- **`OnModelCreating`** is a `DbContext` method EF Core calls while building the **model** (the map between the entities and the tables). That happens the first time the context is used, including when migrations are created or applied. Overriding it allows extra configuration with the **`ModelBuilder`**.
+
+  When the override is created in the editor (type `override` and pick `OnModelCreating`), it starts like this:
+
+  ```csharp
+  protected override void OnModelCreating(ModelBuilder modelBuilder)
+  {
+      base.OnModelCreating(modelBuilder);
+  }
+  ```
+
+  `base.OnModelCreating(modelBuilder)` calls the original method in `DbContext`. That method has nothing to configure, so the call is replaced with the seeding code.
+- **Very static data:** `HasData` is meant for **static data** that rarely changes, like the list of genres. Data that users create and change all the time, like games, goes through the API instead.
 - **`modelBuilder.Entity<Genre>().HasData(...)`** declares **seed data**: rows the `Genres` table must contain.
 - **Anonymous objects** (`new { Id = 1, Name = "Fighting" }`) are used instead of `new Genre { ... }`. They only need the values to insert.
 - **The `Id` has to be set explicitly.** Seed data is compared between migrations by its primary key, so EF Core needs a fixed id to know whether each row was added, changed or removed.
