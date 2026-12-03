@@ -2107,6 +2107,29 @@ HTTP Request 2 ──────▶ │ (uses MyLogger)     │ ◀────
 | **Scoped** | `AddScoped<T>()` | Once per HTTP request | State shared within one request (like `GameStoreContext`) |
 | **Singleton** | `AddSingleton<T>()` | Once, the first time it's requested | Expensive to create, or state shared across the whole app |
 
+### Why `GameStoreContext` is scoped
+
+This line in `Program.cs` **registers** `GameStoreContext` in the service container (`IServiceProvider`) with a **scoped** lifetime:
+
+```csharp
+builder.Services.AddSqlite<GameStoreContext>(connString);
+```
+
+Under the hood, `AddSqlite` does more than this, but the key part is equivalent to:
+
+```csharp
+builder.Services.AddScoped<GameStoreContext>();
+```
+
+That line doesn't need to be written; `AddSqlite` already does it. Because the context is registered, it can be **injected anywhere** in the codebase.
+
+Being scoped means a **new `DbContext` instance is created and disposed for every HTTP request**. This matters because:
+
+- **Database connections are limited and relatively expensive.** A scoped context makes sure connections are opened and closed efficiently.
+- **`DbContext` is not thread safe.** Sharing a single instance across multiple (concurrent) requests would lead to concurrency issues.
+- **Transactions:** a separate context per request makes it easier to manage transactions and keeps data consistent within a single unit of work, without interference from other requests.
+- **Memory usage:** a `DbContext` keeps track of changes to entities over its lifetime. Reusing one across requests would keep growing that tracking. A scoped context is **short-lived**, which reduces memory overhead and can improve performance.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
