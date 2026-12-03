@@ -1869,11 +1869,27 @@ public MyService(MyLogger logger)
 }
 ```
 
-Someone else creates the `MyLogger` (and the `MyFileWritter` it needs) and **injects** it. `MyService` only knows it needs a logger. If `MyLogger`'s constructor changes again, `MyService` doesn't change at all. The same goes for `GameStoreContext`: a class that needs it just receives one. This idea of handing control over object creation to someone else is called **inversion of control (IoC)**.
+This time `MyService` still uses `LogThis`, but `MyLogger` is **not explicitly constructed** by `MyService`. Instead, `MyLogger` is **passed in as a constructor parameter**: it's **injected** into the `MyService` constructor. `MyService` doesn't need to know how to construct or configure the logger. It just receives it and can start using it right away.
+
+Someone else creates the `MyLogger` (and the `MyFileWritter` it needs) and **injects** it. If `MyLogger`'s constructor changes again, `MyService` doesn't change at all. The same goes for `GameStoreContext`: a class that needs it just receives one. This idea of handing control over object creation to someone else is called **inversion of control (IoC)**.
 
 ### The service container
 
-In ASP.NET Core, that "someone else" is the built-in **service container** (also called the DI container or IoC container), an `IServiceProvider`. It works in two steps:
+But if `MyService` doesn't construct the logger, who does? ASP.NET Core provides **`IServiceProvider`**, known as the **service container** (also called the DI container or IoC container):
+
+```
+ MyLogger ──────────── Register ──┐
+                                  ▼
+ Another dependency ── Register ─▶ Service container (IServiceProvider)
+                                  │ resolve, construct and inject dependencies
+                                  ▼
+ HTTP request ──────────────────▶ MyService
+```
+
+1. During **startup**, typically in `Program.cs`, the app **registers** `MyLogger` and any other dependencies with the service container.
+2. Later, when a new **HTTP request** arrives and the app needs an instance of `MyService`, the service container notices its **dependencies**, then **resolves, constructs and injects** them into a new instance of `MyService` through its constructor.
+
+It works in two steps:
 
 | Step | When | Code | What happens |
 | --- | --- | --- | --- |
@@ -1896,10 +1912,51 @@ No `new`, no connection string: the endpoint just asks for a `GameStoreContext`.
 
 ### Benefits
 
+- **`MyService` isn't affected by changes to its dependencies.** No matter how many times the constructor of `MyLogger` changes, `MyService` doesn't need to change, because it never creates `MyLogger` instances.
+- **`MyService` doesn't need to know how to construct or configure its dependencies.**
+- **Dependencies can also be injected as parameters to Minimal API endpoints**, not only into constructors.
+- **It opens the door to using dependency inversion** (see below).
 - **Loose coupling:** classes depend on what they need, not on how it's built.
 - **One place to configure:** how a service is created is defined once, at registration. Changing it (like switching from SQLite to another database) only touches `Program.cs`.
 - **Testability:** tests can register or pass fake implementations.
 - **Managed lifetimes:** the container decides when to create, share and dispose instances, following each service's **lifetime** (transient, scoped or singleton). `GameStoreContext` is **scoped**, which is why `MigrateDb` creates a scope to get one.
+
+### Dependency inversion
+
+**Dependency inversion** (the **D** in the **SOLID** principles) says:
+
+- Code should **depend on abstractions** (interfaces), **not on concrete implementations** (classes).
+- High-level code (like `MyService`, which does the app's work) shouldn't depend on low-level details (like *how* logs are written). Both should depend on an abstraction.
+
+So instead of depending on the concrete `MyLogger` class, `MyService` depends on an **interface**:
+
+```csharp
+public interface IMyLogger
+{
+    void LogThis(string message);
+}
+
+public class MyLogger(MyFileWritter writter) : IMyLogger
+{
+    public void LogThis(string message) { /* write to the file */ }
+}
+
+public class MyService(IMyLogger logger)
+{
+    // uses logger.LogThis(...), without knowing which logger it is
+}
+```
+
+The registration in `Program.cs` decides **which implementation** is used for the interface:
+
+```csharp
+builder.Services.AddSingleton<IMyLogger, MyLogger>();
+```
+
+- **Swap implementations without touching `MyService`:** to log to the cloud instead of a file, write a `MyCloudLogger : IMyLogger` and change only the registration line.
+- **Easy testing:** a test can pass a fake `IMyLogger` that writes nothing, so no `output.log` is created.
+
+DI makes this possible: since `MyService` never creates its dependencies, it doesn't need to know their concrete class, only the interface. That's why DI "opens the door" to dependency inversion.
 
 ## What this course covers
 
