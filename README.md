@@ -1994,6 +1994,23 @@ builder.Services.AddSingleton<ILogger, CloudLogger>();
 
 DI makes this possible: since `MyService` never creates its dependencies, it doesn't need to know their concrete class, only the interface. That's why DI "opens the door" to dependency inversion.
 
+## Service lifetimes
+
+With DI, the app **registers** its dependencies on startup (like `MyLogger`). Later, when an HTTP request arrives, `IServiceProvider` **resolves, constructs and injects** an instance of `MyLogger` into a new instance of the class that needs it (`MyService`).
+
+That leaves some questions open:
+
+- When a **new request** comes in, should `IServiceProvider` create a **brand new** `MyLogger` instance, or **reuse** the same one?
+- If **another service** that also depends on `MyLogger` has to be created for a request, does it get the **same** `MyLogger` instance or a **new** one?
+
+The answer is the **service lifetime**, which is configured when the service is **registered** with the service container. The lifetime decides **when** an instance is created and **how long** it's reused.
+
+There are **three** service lifetimes:
+
+- **Transient**
+- **Scoped**
+- **Singleton**
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
