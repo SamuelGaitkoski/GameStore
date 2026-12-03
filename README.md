@@ -2003,6 +2003,17 @@ That leaves some questions open:
 - When a **new request** comes in, should `IServiceProvider` create a **brand new** `MyLogger` instance, or **reuse** the same one?
 - If **another service** that also depends on `MyLogger` has to be created for a request, does it get the **same** `MyLogger` instance or a **new** one?
 
+```
+                     ┌─ Your Web App ─────────────┐                              MyLogger
+HTTP Request ──────▶ │ MyService                  │                                 │
+HTTP Request ──────▶ │ (uses MyLogger)            │   Resolve, construct, inject    Register
+                     │                            │ ◀── MyLogger ◀── IServiceProvider ◀┘
+                     │ AnotherService             │                    │
+                     │ (uses MyLogger)            │          ┌─────────┴──────────┐
+                     └────────────────────────────┘    Create new          Reuse same
+                                                       MyLogger instance?  MyLogger instance?
+```
+
 The answer is the **service lifetime**, which is configured when the service is **registered** with the service container. The lifetime decides **when** an instance is created and **how long** it's reused.
 
 There are **three** service lifetimes:
