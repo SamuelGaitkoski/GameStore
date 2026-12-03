@@ -1923,38 +1923,74 @@ No `new`, no connection string: the endpoint just asks for a `GameStoreContext`.
 
 ### Dependency inversion
 
-**Dependency inversion** (the **D** in the **SOLID** principles) says:
+The **dependency inversion principle** (the **D** in the **SOLID** principles) states:
 
-- Code should **depend on abstractions** (interfaces), **not on concrete implementations** (classes).
-- High-level code (like `MyService`, which does the app's work) shouldn't depend on low-level details (like *how* logs are written). Both should depend on an abstraction.
+> Code should depend on **abstractions** as opposed to **concrete implementations**.
 
-So instead of depending on the concrete `MyLogger` class, `MyService` depends on an **interface**:
+#### The problem
+
+Right now `MyService` depends directly on the concrete `MyLogger` class, which writes logs to an output file. Say the app moves to the cloud and logs now need to go to a cloud service, through a new `CloudLogger` class.
+
+One option is to modify `MyService` so it receives and uses a `CloudLogger` instead of a `MyLogger`. But then `MyService` has to change every time the logger changes.
+
+#### The solution
+
+Instead, `MyService` depends on a new **`ILogger` interface** that provides all the logging functionality it needs. Then both `MyLogger` and `CloudLogger` **implement** that interface:
+
+```
+                 MyService ──X──> MyLogger
+                     │                │
+                 depends on       implements
+                     ▼                ▼
+ConsoleLogger ──> ILogger <──────────────── CloudLogger
+                     ▲
+                 DBLogger
+   (ConsoleLogger and DBLogger also implement ILogger)
+```
+
+- `MyService` is now **decoupled** from the logger dependency.
+- It can use `MyLogger`, `CloudLogger`, or any future logger (`ConsoleLogger`, `DBLogger`, ...) **without ever being modified**.
+- The only thing a logger needs to do is **implement the interface** `MyService` depends on.
 
 ```csharp
-public interface IMyLogger
+public interface ILogger
 {
     void LogThis(string message);
 }
 
-public class MyLogger(MyFileWritter writter) : IMyLogger
+public class MyLogger(MyFileWritter writter) : ILogger
 {
-    public void LogThis(string message) { /* write to the file */ }
+    public void LogThis(string message) { /* write to the output file */ }
 }
 
-public class MyService(IMyLogger logger)
+public class CloudLogger : ILogger
 {
-    // uses logger.LogThis(...), without knowing which logger it is
+    public void LogThis(string message) { /* send to the cloud service */ }
 }
 ```
 
-The registration in `Program.cs` decides **which implementation** is used for the interface:
+This is how the logger is now injected into `MyService`. It receives an `ILogger`, not a specific class:
 
 ```csharp
-builder.Services.AddSingleton<IMyLogger, MyLogger>();
+public MyService(ILogger logger)
+{
+    logger.LogThis("I'm Ready!");
+}
 ```
 
-- **Swap implementations without touching `MyService`:** to log to the cloud instead of a file, write a `MyCloudLogger : IMyLogger` and change only the registration line.
-- **Easy testing:** a test can pass a fake `IMyLogger` that writes nothing, so no `output.log` is created.
+The registration in `Program.cs` decides **which implementation** is used for the interface. Switching loggers only changes this line:
+
+```csharp
+builder.Services.AddSingleton<ILogger, CloudLogger>();
+```
+
+> `ILogger` here is the name of the example interface. ASP.NET Core also has its own built-in `ILogger` (in `Microsoft.Extensions.Logging`), which is a separate thing.
+
+#### Benefits
+
+- **The logger dependency can be swapped** for a different implementation **without modifying `MyService`**.
+- **It's easier to test `MyService`**, since the logger dependency can be **mocked or stubbed** (replaced with a fake that, for example, writes nothing).
+- **The code is cleaner, easier to modify and easier to reuse.**
 
 DI makes this possible: since `MyService` never creates its dependencies, it doesn't need to know their concrete class, only the interface. That's why DI "opens the door" to dependency inversion.
 
