@@ -2022,6 +2022,31 @@ There are **three** service lifetimes:
 - **Scoped**
 - **Singleton**
 
+### Transient
+
+Say `MyLogger` is a **very lightweight, stateless** service, so it's fine to create a new instance **every single time** any class needs it. In that case, register it with **`AddTransient`**:
+
+```csharp
+builder.Services.AddTransient<MyLogger>();
+```
+
+- When the **first HTTP request** arrives, `IServiceProvider` resolves, constructs and injects a **new** `MyLogger` instance into `MyService`.
+- When a **second HTTP request** arrives, `IServiceProvider` constructs and injects a **brand new** `MyLogger` instance, which has **nothing to do with the first one**.
+- If **any other service** in those requests (like `AnotherService`) also depends on `MyLogger`, it **also gets a brand new instance**, even within the same request.
+
+```
+                     ┌─ Your Web App ──────┐                             MyLogger
+HTTP Request ──────▶ │ MyService           │ ◀── MyLogger (1) ◀─┐            │
+HTTP Request ──────▶ │ (uses MyLogger)     │ ◀── MyLogger (2) ◀─┤   AddTransient<MyLogger>()
+                     │                     │                    │            │
+                     │ AnotherService      │                    ├── IServiceProvider ◀┘
+                     │ (uses MyLogger)     │ ◀── MyLogger (3) ◀─┘
+                     └─────────────────────┘
+            (1), (2) and (3) are three different instances
+```
+
+> **Transient lifetime services are created each time they are requested from the service container (`IServiceProvider`).**
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
