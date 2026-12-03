@@ -2047,6 +2047,33 @@ HTTP Request ──────▶ │ (uses MyLogger)     │ ◀── MyLogge
 
 > **Transient lifetime services are created each time they are requested from the service container (`IServiceProvider`).**
 
+### Scoped
+
+Say `MyLogger` keeps track of some **state** that needs to be **shared across multiple classes** taking part in the **same HTTP request**. In that case, register it with **`AddScoped`**:
+
+```csharp
+builder.Services.AddScoped<MyLogger>();
+```
+
+- When an **HTTP request** arrives, `IServiceProvider` resolves, constructs and injects a **new** `MyLogger` instance into `MyService`.
+- If **any other service** in that **same request** (like `AnotherService`) also depends on `MyLogger`, it receives the **exact same instance**.
+- When a **new HTTP request** arrives, the service container creates and injects a **brand new** `MyLogger` instance, **totally unrelated** to the previous one.
+
+```
+                       ┌─ Your Web App ──────┐                              MyLogger
+HTTP Request 1 ──────▶ │ MyService           │ ◀── MyLogger (1) ◀─┐             │
+                       │ (uses MyLogger)     │          │         │    AddScoped<MyLogger>()
+                       │                     │ ◀────────┘         │             │
+                       │ AnotherService      │  (same instance)   ├── IServiceProvider ◀┘
+HTTP Request 2 ──────▶ │ (uses MyLogger)     │ ◀── MyLogger (2) ◀─┘
+                       └─────────────────────┘
+   Request 1 shares instance (1); request 2 gets a new instance (2)
+```
+
+> **Scoped lifetime services are created once per HTTP request and reused within that request.**
+
+`GameStoreContext` is registered as **scoped** by `AddSqlite`, which is why `MigrateDb` has to create a scope to get one outside of a request.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
