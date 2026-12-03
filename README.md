@@ -2074,6 +2074,39 @@ HTTP Request 2 ──────▶ │ (uses MyLogger)     │ ◀── MyLog
 
 `GameStoreContext` is registered as **scoped** by `AddSqlite`, which is why `MigrateDb` has to create a scope to get one outside of a request.
 
+### Singleton
+
+Say `MyLogger` is **not cheap to instantiate** and keeps track of **state that should be shared with all classes** that request it during the **entire lifetime of the application**. In that case, register it with **`AddSingleton`**:
+
+```csharp
+builder.Services.AddSingleton<MyLogger>();
+```
+
+- When an **HTTP request** arrives, `IServiceProvider` resolves, constructs and injects a **new** `MyLogger` instance into `MyService` (only the very first time).
+- If **any other service** in that **same request** (like `AnotherService`) also depends on `MyLogger`, it receives the **exact same instance**.
+- When a **new HTTP request** arrives, the service container **once again provides the same instance** to any class that requests it, and keeps doing so **until the application shuts down**.
+
+```
+                       ┌─ Your Web App ──────┐                              MyLogger
+HTTP Request 1 ──────▶ │ MyService           │ ◀── MyLogger (1) ◀───── IServiceProvider
+                       │ (uses MyLogger)     │         │  │                     ▲
+                       │                     │ ◀───────┘  │         AddSingleton<MyLogger>()
+                       │ AnotherService      │            │
+HTTP Request 2 ──────▶ │ (uses MyLogger)     │ ◀──────────┘
+                       └─────────────────────┘
+   Every class, in every request, gets the same instance (1)
+```
+
+> **Singleton lifetime services are created the first time they are requested and reused across the application lifetime.**
+
+### Comparing the three lifetimes
+
+| Lifetime | Registration | New instance created | Good for |
+| --- | --- | --- | --- |
+| **Transient** | `AddTransient<T>()` | Every time it's requested | Lightweight, stateless services |
+| **Scoped** | `AddScoped<T>()` | Once per HTTP request | State shared within one request (like `GameStoreContext`) |
+| **Singleton** | `AddSingleton<T>()` | Once, the first time it's requested | Expensive to create, or state shared across the whole app |
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
