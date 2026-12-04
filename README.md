@@ -2143,6 +2143,7 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 
 - `newGame` is bound from the **request body** (JSON).
 - `dbContext` isn't in the request: Minimal APIs see that `GameStoreContext` is a **registered service** and ask `IServiceProvider` for it.
+- At **runtime**, ASP.NET Core takes care of **resolving and providing** that instance, **without us having to do anything else**: no `new`, no extra setup and no attribute. Declaring the parameter is enough.
 - Because it's **scoped**, the handler gets the context instance **for the current request**, which is disposed when the request ends.
 
 ## What this course covers
