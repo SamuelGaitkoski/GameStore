@@ -2329,7 +2329,9 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 });
 ```
 
-- **`Genre` is set in the endpoint, not in `ToEntity`:** looking it up needs the `DbContext`, and the mapping class only converts between types, without touching the database.
+- **`Genre` is set in the endpoint, not in `ToEntity`:** looking it up needs the `DbContext`, and `GameMapping` doesn't have one. It's a static class, so the context can't be injected into it.
+  - `ToEntity` **could** receive the context as an extra parameter (`ToEntity(this CreateGameDto game, GameStoreContext dbContext)`), but it's **kept out on purpose**: `ToEntity` only cares about the **DTO**, and the mapping class only **converts between types**, without touching the database.
+  - So `ToEntity` sets `GenreId` from the DTO, and the endpoint, which already has the injected `dbContext`, loads the `Genre` with `Find`.
 - The endpoint now reads as the steps it performs: **map** the DTO to an entity, **load** the genre, **add** and **save**, then **map** back to a DTO for the response.
 - `GamesEndpoints.cs` needs `using GameStore.Api.Mapping;` to see the extension methods.
 
