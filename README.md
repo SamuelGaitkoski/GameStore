@@ -1228,6 +1228,8 @@ The rules for writing an extension method:
 - **The class must be `static`** (and non-generic, and not nested inside another class). Otherwise the compiler reports **`CS1106: Extension method must be defined in a non-generic static class`**.
 - **The method must be `static`** too. A `static` class can only contain `static` members anyway.
 - **The first parameter must have `this`**, and its type is the type being extended (`this WebApplication app`, `this CreateGameDto game`).
+  - `this` extends the parameter's **type**, not one specific value: `this CreateGameDto game` adds `ToEntity()` to **every** `CreateGameDto`.
+  - The parameter itself receives the **instance the method is called on**: in `newGame.ToEntity()`, `game` is `newGame`. It's the same as calling `GameMapping.ToEntity(newGame)`.
 
 `static` on the class and the method is required, but it alone doesn't make an extension method: `this` does.
 
