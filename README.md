@@ -2254,6 +2254,65 @@ This is one of the main reasons to keep **entities** (how data is stored) separa
 
 That's all it takes to make the `POST` endpoint work with the database: create the entity, add it to the context, and save the changes.
 
+### Mapping entities and DTOs (`GameMapping`)
+
+The `POST` endpoint got too big, with too much going on in it. To simplify it, the mapping logic between DTOs and entities moves to its own class, `Mapping/GameMapping.cs`:
+
+```csharp
+using GameStore.Api.Dtos;
+using GameStore.Api.Entities;
+
+namespace GameStore.Api.Mapping;
+
+public static class GameMapping
+{
+    public static Game ToEntity(this CreateGameDto game)
+    {
+        return new Game()
+        {
+            Name = game.Name,
+            GenreId = game.GenreId,
+            Price = game.Price,
+            ReleaseDate = game.ReleaseDate
+        };
+    }
+
+    public static GameDto ToDto(this Game game)
+    {
+        return new(
+            game.Id,
+            game.Name,
+            game.Genre!.Name,
+            game.Price,
+            game.ReleaseDate
+        );
+    }
+}
+```
+
+- It's a **static class** with **extension methods** (`this CreateGameDto game`, `this Game game`), the same idea as `MapGamesEndpoints` and `MigrateDb`. So they're called as if they were methods of the DTO or entity: `newGame.ToEntity()`, `game.ToDto()`.
+- **`ToEntity`** maps the incoming `CreateGameDto` into a `Game` entity.
+- **`ToDto`** maps a `Game` entity into the `GameDto` returned to the client. The `!` on `game.Genre` (explained above) now lives here.
+
+The `POST` endpoint after the refactor:
+
+```csharp
+group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
+{
+    Game game = newGame.ToEntity();
+    game.Genre = dbContext.Genres.Find(newGame.GenreId);
+
+    dbContext.Games.Add(game);
+    dbContext.SaveChanges();
+
+    return Results.CreatedAtRoute(GetGameEndpointName, new { id = game.Id }, game.ToDto());
+});
+```
+
+- **`Genre` is set in the endpoint, not in `ToEntity`:** looking it up needs the `DbContext`, and the mapping class only converts between types, without touching the database.
+- The endpoint now reads as the steps it performs: **map** the DTO to an entity, **load** the genre, **add** and **save**, then **map** back to a DTO for the response.
+- `GamesEndpoints.cs` needs `using GameStore.Api.Mapping;` to see the extension methods.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
