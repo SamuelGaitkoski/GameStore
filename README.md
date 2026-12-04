@@ -1221,7 +1221,15 @@ app.MapGamesEndpoints();                     // how it's called
 GamesEndpoints.MapGamesEndpoints(app);       // what the compiler turns it into
 ```
 
-The **`this`** keyword is what turns the method into an extension method. Without `this`, it's an ordinary static method, and it has to be called as `GamesEndpoints.MapGamesEndpoints(app)`. With `this`, it can be called as `app.MapGamesEndpoints()`. The method and its class also have to be `static`, but those alone don't make it an extension method.
+The **`this`** keyword is what turns the method into an extension method. Without `this`, it's an ordinary static method, and it has to be called as `GamesEndpoints.MapGamesEndpoints(app)`. With `this`, it can be called as `app.MapGamesEndpoints()`.
+
+The rules for writing an extension method:
+
+- **The class must be `static`** (and non-generic, and not nested inside another class). Otherwise the compiler reports **`CS1106: Extension method must be defined in a non-generic static class`**.
+- **The method must be `static`** too. A `static` class can only contain `static` members anyway.
+- **The first parameter must have `this`**, and its type is the type being extended (`this WebApplication app`, `this CreateGameDto game`).
+
+`static` on the class and the method is required, but it alone doesn't make an extension method: `this` does.
 
 It's only "syntactic sugar": the method doesn't really become part of `WebApplication`, and it can only use what's public on `app`. The namespace with the extension method has to be imported (`using`) for it to show up.
 
