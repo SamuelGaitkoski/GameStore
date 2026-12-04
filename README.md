@@ -2366,6 +2366,29 @@ Game? game = dbContext.Games.Find(id);
 - **`dbContext.Games.Find(id)`** looks up a `Game` by its **primary key**. Like with genres, it checks the entities the context is already tracking first, and otherwise queries the database.
 - It returns **`Game?`**: `null` when no game has that id, so the `game is null ? Results.NotFound() : ...` check still works.
 - The result is now a **`Game` entity**, not a `GameDto`.
+- **`Find` is a very efficient way to get an entity by id:** it first tries to find the game among the games **already pulled into memory** by the context (the ones it's tracking), and only **goes to the database if needed**.
+
+#### Which DTO should get by id return? (`GameDetailsDto`)
+
+The endpoint shouldn't return the **data model** (the `Game` entity), it should return a **DTO**. But `GameDto` isn't a good fit here: it has the genre as a **string**.
+
+- For **one game**, the client most likely wants the **genre id**, to use it in the UI. Imagine a page to edit a game where the user picks the genre from a **dropdown list**: the client has to select the matching option in that list, and that's easy with an id but just too complicated with a name.
+- The **string works fine for a summary** of all the games (a list or table where the genre name is just displayed).
+
+So instead of modifying `GameDto`, there's a **brand new DTO** for the details of one game, with `GenreId` instead of `Genre`, in `Dtos/GameDetailsDto.cs`:
+
+```csharp
+namespace GameStore.Api.Dtos;
+
+public record class GameDetailsDto(
+    int Id,
+    string Name,
+    int GenreId,
+    decimal Price,
+    DateOnly ReleaseDate);
+```
+
+`GameDto` stays as it is, so its contract doesn't change for the endpoints that return it.
 
 ## What this course covers
 
