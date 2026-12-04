@@ -2294,6 +2294,16 @@ public static class GameMapping
 - **`ToEntity`** maps the incoming `CreateGameDto` into a `Game` entity.
 - **`ToDto`** maps a `Game` entity into the `GameDto` returned to the client. The `!` on `game.Genre` (explained above) now lives here.
 
+#### Why extension methods instead of a mapping library
+
+A **mapping library** like **AutoMapper** (a very popular choice) could map all these fields automatically, from the entity to the DTO and from the DTO to the entity. But here there are **very few properties**, so simple extension methods are enough:
+
+- They do the mapping in a **very explicit** way: every property assignment is visible in the code.
+- They're **very easy to understand**, with nothing hidden and no extra configuration.
+- There's **no need for a fully fledged library** just for this little mapping, and no extra NuGet package to add.
+
+A library like AutoMapper starts to make sense only when the scenario is **really complex**: tons of properties to map, many entities and DTOs, and so on. For a case this simple, extension methods are good enough.
+
 The `POST` endpoint after the refactor:
 
 ```csharp
