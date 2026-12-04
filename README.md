@@ -2249,6 +2249,9 @@ So the endpoint maps the saved entity into a **`GameDto`**, which keeps the orig
 
 This is one of the main reasons to keep **entities** (how data is stored) separate from **DTOs** (the contract with the client): the database model can change without breaking clients.
 
+- **The DTO is a contract with the client, and it must be kept at all times.** Here, the response still has `"genre": "Fighting"` as a plain string, exactly as before, **even though the internal structure changed** (games now store a `GenreId` pointing to a `Genre` row).
+- **The internal structure (entities, database) can change at any time.** Keeping it separate from the DTOs gives the API that **flexibility**, without breaking the contract.
+
 That's all it takes to make the `POST` endpoint work with the database: create the entity, add it to the context, and save the changes.
 
 ## What this course covers
