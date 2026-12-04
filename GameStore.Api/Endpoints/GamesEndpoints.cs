@@ -59,7 +59,7 @@ public static class GamesEndpoints
             return Results.CreatedAtRoute(
                 GetGameEndpointName,
                 new { id = game.Id },
-                game.ToDto());
+                game.ToGameSummaryDto());
         });
 
         // PUT /games/{id}
