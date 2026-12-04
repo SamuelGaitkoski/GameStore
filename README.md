@@ -2202,7 +2202,12 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 - **`dbContext.Games.Add(game)`** adds the brand new entity to the `DbContext`, so EF Core and the context **start tracking** it (as *Added*) as something that will need to be stored in the database. Nothing is written to the database yet.
   - **`dbContext.Add(game)`** works as well: EF Core figures out the `DbSet` from the entity's type. Using **`dbContext.Games.Add(game)`** is just more **explicit** about where the entity is going.
 - **`dbContext.SaveChanges()`** takes **all the changes EF Core has tracked so far** (here, the addition of the new entity) and **translates them into the SQL statements** that need to run against the database. In this case, an `INSERT` of a new record into the `Games` table. SQLite generates the `Id`, and EF Core sets it on `game.Id` afterwards.
-- **`Game` → `GameDto`:** the response still returns a DTO, never the entity itself, built from the saved `game` (with its new `Id` and genre name). `game.Genre!` uses `!` to tell the compiler `Genre` isn't null here, since it was just loaded with `Find`.
+- **`Game` → `GameDto`:** the response still returns a DTO, never the entity itself, built from the saved `game` (with its new `Id` and genre name). `game.Genre!` uses the **`!` null-forgiving operator**.
+
+  - `Game.Genre` is declared as `Genre?` (nullable), and `Find` returns `Genre?`, so without `!` the compiler warns **`CS8602: Dereference of a possibly null reference`**.
+  - `!` tells the compiler "trust me, this isn't null here", based on the assumption that the client sends the id of an **existing** genre.
+  - `!` **only silences the warning**. It doesn't check anything at runtime and doesn't make the value non-null. If the genre doesn't exist, `game.Genre` **is** null and `.Name` throws a `NullReferenceException` (a `500` response).
+  - VS Code may show **`IDE0370: Suppression is unnecessary`** on that `!`. The build itself still reports `CS8602` when the `!` is removed, so the `!` is what keeps the build warning-free.
 
 #### Why the response returns a `GameDto` and not the entity
 
