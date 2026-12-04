@@ -2444,7 +2444,7 @@ public record class GameSummaryDto(
 - The new name more clearly reflects that it's a **summary** of a game, with the genre as a **string** (its name) and not as an id.
 - The two DTOs now read side by side: **`GameSummaryDto`** (genre name, for lists) and **`GameDetailsDto`** (genre id, for one game).
 - Only the **C# type name** changes. The JSON the client receives is exactly the same, so the **contract doesn't change**.
-- Every reference is updated too: the in-memory list (`List<GameSummaryDto>`), the `PUT` endpoint and the return type of `ToDto` in `GameMapping`. (Sections earlier in this README still say `GameDto`, since that was its name at that point.)
+- Every reference is updated too: the in-memory list (`List<GameSummaryDto>`), the `PUT` endpoint and the return type of `ToDto` in `GameMapping`. The in-memory `games` list is **going away soon** (once every endpoint uses the database); for now its type changes to `GameSummaryDto` **just to avoid compilation errors**. (Sections earlier in this README still say `GameDto`, since that was its name at that point.)
 - The mapping method is renamed too, from **`ToDto`** to **`ToGameSummaryDto`**, so its name says exactly what it returns and matches `ToGameDetailsDto`:
 
   ```csharp
