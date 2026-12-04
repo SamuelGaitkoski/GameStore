@@ -2197,8 +2197,11 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 - **`dbContext.Genres.Find(newGame.GenreId)`** looks up the `Genre` by its primary key, so `game.Genre` is filled in and its name can be returned in the response.
   - **`Find` checks the context first.** If that `Genre` is already **tracked** by the context, it returns it **without querying the database**. Otherwise it queries SQLite.
   - **`Find` returns `null` if no genre has that id.** Then `game.Genre!.Name` throws a `NullReferenceException`, and the request fails with a **`500 Internal Server Error`** (for example, with `"genreId": 99`).
-- **`dbContext.Games.Add(game)`** tells the context to **track** the new entity as *Added*. Nothing is written to the database yet.
-- **`dbContext.SaveChanges()`** writes the tracked changes to the database (an `INSERT`). SQLite generates the `Id`, and EF Core sets it on `game.Id` afterwards.
+- **`dbContext.Games.Add(game)`** adds the brand new entity to the `DbContext`, so EF Core and the context **start tracking** it (as *Added*) as something that will need to be stored in the database. Nothing is written to the database yet.
+  - **`dbContext.Add(game)`** works as well: EF Core figures out the `DbSet` from the entity's type. Using **`dbContext.Games.Add(game)`** is just more **explicit** about where the entity is going.
+- **`dbContext.SaveChanges()`** takes **all the changes EF Core has tracked so far** (here, the addition of the new entity) and **translates them into the SQL statements** that need to run against the database. In this case, an `INSERT` of a new record into the `Games` table. SQLite generates the `Id`, and EF Core sets it on `game.Id` afterwards.
+
+That's all it takes to make the `POST` endpoint work with the database: create the entity, add it to the context, and save the changes.
 - **`Game` → `GameDto`:** the response still returns a DTO, never the entity itself, built from the saved `game` (with its new `Id` and genre name). `game.Genre!` uses `!` to tell the compiler `Genre` isn't null here, since it was just loaded with `Find`.
 
 ## What this course covers
