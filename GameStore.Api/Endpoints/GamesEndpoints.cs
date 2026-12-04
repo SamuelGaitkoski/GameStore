@@ -41,7 +41,7 @@ public static class GamesEndpoints
         // GET /games/{id}
         group.MapGet("/{id}", (int id, GameStoreContext dbContext) =>
         {
-            GameDto? game = games.Find(game => game.Id == id);
+            Game? game = dbContext.Games.Find(id);
 
             return game is null ? Results.NotFound() : Results.Ok(game);
         })
