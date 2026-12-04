@@ -2453,6 +2453,24 @@ public record class GameSummaryDto(
 
   The `POST` endpoint now returns `game.ToGameSummaryDto()`. (Earlier sections still say `ToDto`, its name at that point.)
 
+#### `POST` returns a `GameDetailsDto`
+
+The `POST` endpoint now returns the created game as a **`GameDetailsDto`** instead of a `GameSummaryDto`:
+
+```csharp
+return Results.CreatedAtRoute(
+    GetGameEndpointName,
+    new { id = game.Id },
+    game.ToGameDetailsDto());
+```
+
+- It makes more sense for the client to get back the **genre id** of the created game, the same value it just sent in `CreateGameDto`, rather than the genre as a string.
+- It's **consistent with `GET /games/{id}`**: the `201 Created` response has a `Location` header pointing to that endpoint, and now both return the same shape for one game.
+
+```json
+{ "id": 3, "name": "Final Fantasy XIV", "genreId": 2, "price": 59.99, "releaseDate": "2010-09-30" }
+```
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
