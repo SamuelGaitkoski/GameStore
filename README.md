@@ -2204,6 +2204,40 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 - **`dbContext.SaveChanges()`** takes **all the changes EF Core has tracked so far** (here, the addition of the new entity) and **translates them into the SQL statements** that need to run against the database. In this case, an `INSERT` of a new record into the `Games` table. SQLite generates the `Id`, and EF Core sets it on `game.Id` afterwards.
 - **`Game` → `GameDto`:** the response still returns a DTO, never the entity itself, built from the saved `game` (with its new `Id` and genre name). `game.Genre!` uses `!` to tell the compiler `Genre` isn't null here, since it was just loaded with `Find`.
 
+#### Why the response returns a `GameDto` and not the entity
+
+Returning the `Game` entity directly (`Results.CreatedAtRoute(..., game)`) would serialize **all of its properties**, including the `GenreId` foreign key and the **whole `Genre` object**:
+
+```json
+{
+  "id": 2,
+  "name": "Minecraft",
+  "genreId": 5,
+  "genre": {
+    "id": 5,
+    "name": "Kids and Family"
+  },
+  "price": 19.99,
+  "releaseDate": "2011-11-18"
+}
+```
+
+Before switching to the database, the response had **`genre` as a plain string**. Returning the entity would **change the contract** of the response the client receives, which shouldn't happen: clients already depend on that shape.
+
+So the endpoint maps the saved entity into a **`GameDto`**, which keeps the original contract:
+
+```json
+{
+  "id": 2,
+  "name": "Minecraft",
+  "genre": "Kids and Family",
+  "price": 19.99,
+  "releaseDate": "2011-11-18"
+}
+```
+
+This is one of the main reasons to keep **entities** (how data is stored) separate from **DTOs** (the contract with the client): the database model can change without breaking clients.
+
 That's all it takes to make the `POST` endpoint work with the database: create the entity, add it to the context, and save the changes.
 
 ## What this course covers
