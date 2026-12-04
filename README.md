@@ -1799,6 +1799,8 @@ The **SQLite** VS Code extension (alexcvzz) gives access to the database right f
 2. A **SQLITE EXPLORER** section appears at the bottom of the Explorer sidebar, with the database inside.
 3. Expand it to see the tables (`Games`, `Genres`, `__EFMigrationsHistory`), and expand a table to see its columns and types.
 
+> The **SQLITE EXPLORER** section **doesn't stay open** between sessions. It only shows up after **Open Database**, and it's gone again after closing or reloading VS Code (or after **Close Database**). To bring it back, right-click `GameStore.db` and choose **Open Database** again, or run **SQLite: Open Database** from the Command Palette (`Cmd+Shift+P`).
+
 From there you can start looking into the database:
 
 - **See a table's data:** right-click a table and choose **Show Table**. The rows open in a new tab.
