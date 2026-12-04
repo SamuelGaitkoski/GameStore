@@ -2390,6 +2390,42 @@ public record class GameDetailsDto(
 
 `GameDto` stays as it is, so its contract doesn't change for the endpoints that return it.
 
+A new mapping method in `GameMapping` maps a `Game` entity into a `GameDetailsDto`:
+
+```csharp
+public static GameDetailsDto ToGameDetailsDto(this Game game)
+{
+    return new(
+        game.Id,
+        game.Name,
+        game.GenreId,
+        game.Price,
+        game.ReleaseDate
+    );
+}
+```
+
+And the endpoint returns it:
+
+```csharp
+group.MapGet("/{id}", (int id, GameStoreContext dbContext) =>
+{
+    Game? game = dbContext.Games.Find(id);
+
+    return game is null ? Results.NotFound() : Results.Ok(game.ToGameDetailsDto());
+})
+.WithName(GetGameEndpointName);
+```
+
+- It only needs **`game.GenreId`**, which is a column of the `Games` table, so it's always loaded by `Find`. Unlike `ToDto`, it doesn't read `game.Genre`, so **the `Genre` doesn't have to be loaded** and there's no `!`.
+- The response now has the genre id:
+
+  ```json
+  { "id": 1, "name": "Minecraft", "genreId": 5, "price": 19.99, "releaseDate": "2011-11-18" }
+  ```
+
+- An id that doesn't exist still returns **`404 Not Found`**.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
