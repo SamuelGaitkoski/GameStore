@@ -400,7 +400,7 @@ public record class CreateGameDto(
     DateOnly ReleaseDate);
 ```
 
-It has the same properties as `GameDto` **except `Id`**. The client doesn't choose the id of a new game: the server assigns it when it creates the game, and returns it in the `201 Created` response.
+It has the same properties as `GameDto` **except `Id`**. (Later, once the endpoint saves to the database, `Genre` is replaced by `int GenreId`; see [Creating entities in the `POST` endpoint](#creating-entities-in-the-post-endpoint).) The client doesn't choose the id of a new game: the server assigns it when it creates the game, and returns it in the `201 Created` response.
 
 A `POST /games` request body matches this DTO:
 
@@ -2145,6 +2145,59 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 - `dbContext` isn't in the request: Minimal APIs see that `GameStoreContext` is a **registered service** and ask `IServiceProvider` for it.
 - At **runtime**, ASP.NET Core takes care of **resolving and providing** that instance, **without us having to do anything else**: no `new`, no extra setup and no attribute. Declaring the parameter is enough.
 - Because it's **scoped**, the handler gets the context instance **for the current request**, which is disposed when the request ends.
+
+### Creating entities in the `POST` endpoint
+
+Instead of building a `GameDto` by hand and adding it to the in-memory list, the `POST` endpoint now creates a **`Game` entity** and adds it to the `DbContext`:
+
+```csharp
+group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
+{
+    Game game = new()
+    {
+        Name = newGame.Name,
+        Genre = dbContext.Genres.Find(newGame.GenreId),
+        GenreId = newGame.GenreId,
+        Price = newGame.Price,
+        ReleaseDate = newGame.ReleaseDate
+    };
+
+    dbContext.Games.Add(game);
+    dbContext.SaveChanges();
+
+    GameDto gameDto = new(
+        game.Id,
+        game.Name,
+        game.Genre!.Name,
+        game.Price,
+        game.ReleaseDate);
+
+    return Results.CreatedAtRoute(GetGameEndpointName, new { id = game.Id }, gameDto);
+});
+```
+
+- **`CreateGameDto` → `Game`:** the endpoint maps the incoming DTO into an entity, the type EF Core knows how to save.
+- **`GenreId` instead of a genre name:** a `Game` points to a `Genre` row by its id (the foreign key), so `CreateGameDto` now receives **`int GenreId`** instead of `string Genre`:
+
+  ```csharp
+  public record class CreateGameDto(
+      [Required][StringLength(50)] string Name,
+      int GenreId,
+      [Range(1, 100)] decimal Price,
+      DateOnly ReleaseDate
+  );
+  ```
+
+  The request body sends the id of one of the seeded genres:
+
+  ```json
+  { "name": "Minecraft", "genreId": 5, "price": 19.99, "releaseDate": "2011-11-18" }
+  ```
+
+- **`dbContext.Genres.Find(newGame.GenreId)`** looks up the `Genre` by its primary key, so `game.Genre` is filled in and its name can be returned in the response.
+- **`dbContext.Games.Add(game)`** tells the context to **track** the new entity as *Added*. Nothing is written to the database yet.
+- **`dbContext.SaveChanges()`** writes the tracked changes to the database (an `INSERT`). SQLite generates the `Id`, and EF Core sets it on `game.Id` afterwards.
+- **`Game` → `GameDto`:** the response still returns a DTO, never the entity itself, built from the saved `game` (with its new `Id` and genre name). `game.Genre!` uses `!` to tell the compiler `Genre` isn't null here, since it was just loaded with `Find`.
 
 ## What this course covers
 
