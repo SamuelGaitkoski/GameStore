@@ -2426,6 +2426,26 @@ group.MapGet("/{id}", (int id, GameStoreContext dbContext) =>
 
 - An id that doesn't exist still returns **`404 Not Found`**.
 
+#### Renaming `GameDto` to `GameSummaryDto`
+
+With `GameDetailsDto` in place, `GameDto` gets a more proper name: **`GameSummaryDto`**, in `Dtos/GameSummaryDto.cs`:
+
+```csharp
+namespace GameStore.Api.Dtos;
+
+public record class GameSummaryDto(
+    int Id,
+    string Name,
+    string Genre,
+    decimal Price,
+    DateOnly ReleaseDate);
+```
+
+- The new name more clearly reflects that it's a **summary** of a game, with the genre as a **string** (its name) and not as an id.
+- The two DTOs now read side by side: **`GameSummaryDto`** (genre name, for lists) and **`GameDetailsDto`** (genre id, for one game).
+- Only the **C# type name** changes. The JSON the client receives is exactly the same, so the **contract doesn't change**.
+- Every reference is updated too: the in-memory list (`List<GameSummaryDto>`), the `PUT` endpoint and the return type of `ToDto` in `GameMapping`. (Sections earlier in this README still say `GameDto`, since that was its name at that point.)
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
