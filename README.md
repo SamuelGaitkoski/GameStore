@@ -2200,9 +2200,9 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 - **`dbContext.Games.Add(game)`** adds the brand new entity to the `DbContext`, so EF Core and the context **start tracking** it (as *Added*) as something that will need to be stored in the database. Nothing is written to the database yet.
   - **`dbContext.Add(game)`** works as well: EF Core figures out the `DbSet` from the entity's type. Using **`dbContext.Games.Add(game)`** is just more **explicit** about where the entity is going.
 - **`dbContext.SaveChanges()`** takes **all the changes EF Core has tracked so far** (here, the addition of the new entity) and **translates them into the SQL statements** that need to run against the database. In this case, an `INSERT` of a new record into the `Games` table. SQLite generates the `Id`, and EF Core sets it on `game.Id` afterwards.
+- **`Game` → `GameDto`:** the response still returns a DTO, never the entity itself, built from the saved `game` (with its new `Id` and genre name). `game.Genre!` uses `!` to tell the compiler `Genre` isn't null here, since it was just loaded with `Find`.
 
 That's all it takes to make the `POST` endpoint work with the database: create the entity, add it to the context, and save the changes.
-- **`Game` → `GameDto`:** the response still returns a DTO, never the entity itself, built from the saved `game` (with its new `Id` and genre name). `game.Genre!` uses `!` to tell the compiler `Genre` isn't null here, since it was just loaded with `Find`.
 
 ## What this course covers
 
