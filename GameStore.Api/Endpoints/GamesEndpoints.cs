@@ -1,3 +1,4 @@
+using GameStore.Api.Data;
 using GameStore.Api.Dtos;
 
 namespace GameStore.Api.Endpoints;
@@ -45,7 +46,7 @@ public static class GamesEndpoints
         .WithName(GetGameEndpointName);
 
         // POST /games
-        group.MapPost("/", (CreateGameDto newGame) =>
+        group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
         {
             GameDto game = new(
                 games.Count + 1,
