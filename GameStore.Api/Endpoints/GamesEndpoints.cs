@@ -39,7 +39,7 @@ public static class GamesEndpoints
         group.MapGet("/", () => games);
 
         // GET /games/{id}
-        group.MapGet("/{id}", (int id) =>
+        group.MapGet("/{id}", (int id, GameStoreContext dbContext) =>
         {
             GameDto? game = games.Find(game => game.Id == id);
 
