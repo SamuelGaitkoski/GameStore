@@ -2130,6 +2130,21 @@ Being scoped means a **new `DbContext` instance is created and disposed for ever
 - **Transactions:** a separate context per request makes it easier to manage transactions and keeps data consistent within a single unit of work, without interference from other requests.
 - **Memory usage:** a `DbContext` keeps track of changes to entities over its lifetime. Reusing one across requests would keep growing that tracking. A scoped context is **short-lived**, which reduces memory overhead and can improve performance.
 
+### Injecting `GameStoreContext` into an endpoint
+
+Since `GameStoreContext` is registered in the service container, an endpoint can receive it just by **declaring it as a parameter** of its handler:
+
+```csharp
+group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
+{
+    // ...
+});
+```
+
+- `newGame` is bound from the **request body** (JSON).
+- `dbContext` isn't in the request: Minimal APIs see that `GameStoreContext` is a **registered service** and ask `IServiceProvider` for it.
+- Because it's **scoped**, the handler gets the context instance **for the current request**, which is disposed when the request ends.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
