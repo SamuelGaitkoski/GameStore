@@ -2236,6 +2236,12 @@ So the endpoint maps the saved entity into a **`GameDto`**, which keeps the orig
 }
 ```
 
+**Rule: don't return internal entities back to the client.** Entities are an **internal** detail of the API (how data is stored in the database); DTOs are what the API **exposes**. Returning entities would:
+
+- **Couple the contract to the database model:** any change to an entity (a new column, a renamed property, a new relationship) would leak into the responses and could break clients.
+- **Expose data the client shouldn't see or doesn't need**, like foreign keys (`GenreId`) or, in other entities, internal fields.
+- **Return more data than needed**, like the whole nested `Genre` object.
+
 This is one of the main reasons to keep **entities** (how data is stored) separate from **DTOs** (the contract with the client): the database model can change without breaking clients.
 
 That's all it takes to make the `POST` endpoint work with the database: create the entity, add it to the context, and save the changes.
