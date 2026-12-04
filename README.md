@@ -2351,6 +2351,22 @@ group.MapGet("/{id}", (int id, GameStoreContext dbContext) =>
 - `id` is bound from the **route** (`/games/{id}`).
 - `dbContext` is resolved from the **service container** for the current request, as in `POST`.
 
+By declaring it as a parameter, the context is **injected through DI** into the handler **at runtime**.
+
+Then the first line of the handler changes to use the **context** and the **`Game` entity** instead of the in-memory list of DTOs:
+
+```csharp
+// Before
+GameDto? game = games.Find(game => game.Id == id);
+
+// After
+Game? game = dbContext.Games.Find(id);
+```
+
+- **`dbContext.Games.Find(id)`** looks up a `Game` by its **primary key**. Like with genres, it checks the entities the context is already tracking first, and otherwise queries the database.
+- It returns **`Game?`**: `null` when no game has that id, so the `game is null ? Results.NotFound() : ...` check still works.
+- The result is now a **`Game` entity**, not a `GameDto`.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
