@@ -2336,6 +2336,21 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 - The endpoint now reads as the steps it performs: **map** the DTO to an entity, **load** the genre, **add** and **save**, then **map** back to a DTO for the response.
 - `GamesEndpoints.cs` needs `using GameStore.Api.Mapping;` to see the extension methods.
 
+### Using `GameStoreContext` in the `GET /games/{id}` endpoint
+
+The next endpoint to switch to the database is **get by id**. The first step is the same as in `POST`: receive the context as a **new parameter** of the handler lambda:
+
+```csharp
+group.MapGet("/{id}", (int id, GameStoreContext dbContext) =>
+{
+    // ...
+})
+.WithName(GetGameEndpointName);
+```
+
+- `id` is bound from the **route** (`/games/{id}`).
+- `dbContext` is resolved from the **service container** for the current request, as in `POST`.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
