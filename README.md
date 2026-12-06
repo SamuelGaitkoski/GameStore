@@ -2791,6 +2791,9 @@ group.MapGet("/{id}", async (int id, GameStoreContext dbContext) =>
 .WithName(GetGameEndpointName);
 ```
 
+- The lambda gets **`async`**, so it's an asynchronous operation, and **every operation that goes outside the process** has to be awaited. In `GET /games/{id}`, that's the line that finds the game.
+- Just adding `await` before `dbContext.Games.Find(id)` doesn't work: **`Find` isn't awaitable**, it returns a plain `Game?`, so the compiler reports an error. It has to become **`FindAsync`**, which returns an awaitable (a `ValueTask<Game?>`).
+- Just like in `GET /games`, ASP.NET Core **starts a task** to find the game and **comes back to it** when the game is actually retrieved from the database.
 - **`dbContext.Games.Add(game)`** stays synchronous: it only starts **tracking** the entity in memory and doesn't go to the database. The database is only hit by `SaveChangesAsync()`.
 - **`Entry(...).CurrentValues.SetValues(...)`** also stays synchronous, for the same reason: it only changes tracked values in memory.
 
