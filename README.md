@@ -2912,6 +2912,8 @@ namespace GameStore.Api.Dtos;
 public record class GenreDto(int Id, string Name);
 ```
 
+Like the other DTOs, it's a **record** (`record class`). It uses the **positional** syntax: the parameters in parentheses become its properties (`Id` and `Name`), so there are **no curly braces**, and the declaration ends with `;`.
+
 ### `GenreMapping`
 
 `Mapping/GenreMapping.cs`, an extension method that maps a `Genre` entity into a `GenreDto`:
