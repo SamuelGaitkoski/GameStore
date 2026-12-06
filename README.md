@@ -2574,6 +2574,22 @@ So with that one line, the existing entity's values are **replaced** with the va
 
 `SetValues` updates the entity the context is **already tracking**, instead of attaching a second `Game` instance with the same id (which EF Core wouldn't allow, since `Find` is already tracking one).
 
+### Using `GameStoreContext` in the `GET /games` endpoint
+
+To start querying for **all the available games**, the "get all" endpoint stops using the in-memory `games` list. As usual, it first receives the `GameStoreContext` instance as a parameter. Then, instead of returning entities, it transforms each `Game` into its corresponding **`GameSummaryDto`** with a **projection**, using LINQ's **`Select`** method:
+
+```csharp
+group.MapGet("/", (GameStoreContext dbContext) =>
+    dbContext.Games
+             .Select(game => game.ToGameSummaryDto()));
+```
+
+- **`dbContext.Games`** is the `DbSet<Game>`, which represents all the rows of the `Games` table. It's an `IQueryable<Game>`: a query that hasn't run yet.
+- **`.Select(...)`** is a **projection**: it maps each element into something else, here each `Game` entity into a `GameSummaryDto`, using the `ToGameSummaryDto` mapping. The result is the list of DTOs, so no entity is returned to the client.
+- The query runs when the response is **serialized to JSON**, which goes through the results.
+
+**This isn't enough yet.** `ToGameSummaryDto` reads `game.Genre!.Name`, but the query only loads the `Games` table, so **`game.Genre` is `null`** for every game. Calling `GET /games` fails with a `NullReferenceException` (from `GameMapping.ToGameSummaryDto`) and a `500` response. The `Genre` of each game has to be loaded along with it.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
