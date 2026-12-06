@@ -2888,6 +2888,10 @@ The method changes in a few ways:
 await app.MigrateDbAsync();
 ```
 
+- `MigrateDbAsync` returns a **`Task`**, which is what makes it an asynchronous method callers can wait on. So `Program.cs` **awaits** it: it **waits for the task to complete** before moving on to the next step.
+- That next step is **`app.Run()`**, which starts accepting requests. Awaiting first guarantees the database is **fully migrated** before any request can reach an endpoint.
+- Without `await`, the migration would start, `Program.cs` would move straight on to `app.Run()`, and any error thrown by the migration would go unobserved. The compiler also warns about it (`CS4014: Because this call is not awaited, execution of the current method continues before the call is completed`).
+
 `Program.cs` uses **top-level statements**, which support `await` directly, so no extra `async Main` method is needed.
 
 
