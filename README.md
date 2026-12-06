@@ -2956,6 +2956,7 @@ public static class GenresEndpoints
 Everything here was already used for games:
 
 - **Extension method** on `WebApplication` and a **route group** (`/genres`).
+  - It returns a **`RouteGroupBuilder`** because it returns the **route group** created by `app.MapGroup("genres")` (`return group;`), like `MapGamesEndpoints`. `Program.cs` doesn't use the returned group, but returning it lets the caller chain more settings onto the whole group (like authorization).
 - **`GameStoreContext` injected** via DI as a parameter.
 - **`Select`** projection into DTOs, so no entity is returned to the client.
 - **`AsNoTracking`**, since it's a read-only query.
