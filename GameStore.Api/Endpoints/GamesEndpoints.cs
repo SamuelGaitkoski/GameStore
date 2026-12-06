@@ -36,7 +36,9 @@ public static class GamesEndpoints
                        .WithParameterValidation();
 
         // GET /games
-        group.MapGet("/", () => games);
+        group.MapGet("/", (GameStoreContext dbContext) =>
+            dbContext.Games
+                     .Select(game => game.ToGameSummaryDto()));
 
         // GET /games/{id}
         group.MapGet("/{id}", (int id, GameStoreContext dbContext) =>
