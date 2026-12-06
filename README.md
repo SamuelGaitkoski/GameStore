@@ -2630,6 +2630,41 @@ group.MapGet("/", (GameStoreContext dbContext) =>
 - **`.AsNoTracking()`** tells EF Core that it **doesn't need to track** the returned entities: they're just sent back to the client **as is**. This **improves the performance** of the query.
 - It's a very good optimization to **always** use in **read-only** queries like this one.
 
+### Using `GameStoreContext` in the `DELETE /games/{id}` endpoint
+
+First, the `GameStoreContext` is introduced via DI as a new parameter. Then the way the entity is removed changes:
+
+```csharp
+group.MapDelete("/{id}", (int id, GameStoreContext dbContext) =>
+{
+    dbContext.Games
+             .Where(game => game.Id == id)
+             .ExecuteDelete();
+
+    return Results.NoContent();
+});
+```
+
+There are a couple of ways to remove an entity. The most efficient one is with **`Where`** plus **`ExecuteDelete`**:
+
+- **`.Where(game => game.Id == id)`** selects **just the one entity** that needs to be removed (it builds the `WHERE Id = @id` part of the query).
+- **`.ExecuteDelete()`** runs a **`DELETE`** statement **directly in the database** for the rows matched by the `Where`, **right away**.
+  - The game is **never loaded** into memory, and there's **no change tracking** and **no `SaveChanges()`** call. It's a single round trip to the database.
+  - It's available since **EF Core 7**, and it needs `using Microsoft.EntityFrameworkCore;`.
+
+The other way is to load the entity first and then remove it, which takes **two** round trips (a `SELECT`, then a `DELETE`):
+
+```csharp
+var game = dbContext.Games.Find(id);
+if (game is not null)
+{
+    dbContext.Games.Remove(game);
+    dbContext.SaveChanges();
+}
+```
+
+The endpoint still returns **`204 No Content`**, even if no game has that id: deleting something that doesn't exist leaves the same end result (the game isn't there), so `DELETE` stays **idempotent**.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
