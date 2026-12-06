@@ -2651,6 +2651,7 @@ There are a couple of ways to remove an entity. The most efficient one is with *
 - **`.ExecuteDelete()`** runs a **`DELETE`** statement **directly in the database** for the rows matched by the `Where`, **right away**.
   - The game is **never loaded** into memory, and there's **no change tracking** and **no `SaveChanges()`** call. It's a single round trip to the database.
   - It's available since **EF Core 7**, and it needs `using Microsoft.EntityFrameworkCore;`.
+- This syntax is known as a **batch delete** (a **bulk operation**, since it can delete every row the `Where` matches, not only one). It's very efficient because there's no need to first find the entity, have EF Core keep track of the fact that it's going to be deleted, and then save the deletion. It goes to the database **in one shot**, as a single `DELETE FROM "Games" WHERE "Id" = @id` statement, and the database removes the matching row right away. Then the endpoint just returns `204 No Content`.
 
 The other way is to load the entity first and then remove it, which takes **two** round trips (a `SELECT`, then a `DELETE`):
 
