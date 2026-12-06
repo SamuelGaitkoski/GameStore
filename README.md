@@ -2502,6 +2502,23 @@ group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
 
 A `genreId` that doesn't exist still fails with a `500`, but now for a different reason: there's no `NullReferenceException` anymore, and instead `SaveChanges` fails because the database rejects the `INSERT` with a **`FOREIGN KEY constraint failed`** error.
 
+### Using `GameStoreContext` in the `PUT /games/{id}` endpoint
+
+The first thing to do for `PUT` is to update **`UpdateGameDto`** so it receives a **genre id** instead of a genre string, just like `CreateGameDto`:
+
+```csharp
+public record class UpdateGameDto(
+    [Required][StringLength(50)] string Name,
+    int GenreId,
+    [Range(1, 100)] decimal Price,
+    DateOnly ReleaseDate
+);
+```
+
+- The `Game` entity stores the genre as a **foreign key** (`GenreId`), so that's what the client sends when updating a game.
+- It matches what `GET /games/{id}` returns (`GameDetailsDto` has `GenreId`), so a client can load a game, change it, and send it back.
+- The `PUT` request body in `games.http` now sends `"genreId": 1` instead of `"genre": "Fighting"`.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
