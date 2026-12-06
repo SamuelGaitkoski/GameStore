@@ -2860,6 +2860,37 @@ group.MapDelete("/{id}", async (int id, GameStoreContext dbContext) =>
 - The lambda gets **`async`**, and the batch delete becomes **`ExecuteDeleteAsync()`**, which is awaited because it sends the `DELETE` straight to the database.
 - **`Where(...)`** stays as it is: it only **builds the query**, it doesn't run anything. The query runs when `ExecuteDeleteAsync()` is called.
 
+With that, everything in `GamesEndpoints.cs` is **asynchronous**.
+
+#### Migrating the database asynchronously (`MigrateDbAsync`)
+
+There's one more place that should take advantage of the asynchronous programming model: `Data/DataExtensions.cs`, where **pending migrations** are applied when the app **starts**. It also has to go out and **talk to the database**, which can take time.
+
+```csharp
+public static async Task MigrateDbAsync(this WebApplication app)
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<GameStoreContext>();
+    await dbContext.Database.MigrateAsync();
+}
+```
+
+The method changes in a few ways:
+
+- **Returns `Task` instead of `void`**, so whoever calls it can **await** that task. (An `async void` method can't be awaited, so the caller wouldn't know when it finishes or if it failed.)
+- **`async` and `await`**, following the convention, since they simplify dealing with the task.
+- **`MigrateAsync()`** instead of `Migrate()`, so the migration itself runs asynchronously.
+- **Renamed to `MigrateDbAsync`**: every method that performs an asynchronous operation (and returns a `Task`) should be named with the **`Async` suffix**. That's a convention across the entire .NET / C# ecosystem.
+
+`Program.cs` awaits it:
+
+```csharp
+await app.MigrateDbAsync();
+```
+
+`Program.cs` uses **top-level statements**, which support `await` directly, so no extra `async Main` method is needed.
+
+
 
 ## What this course covers
 
