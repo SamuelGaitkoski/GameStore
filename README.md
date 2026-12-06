@@ -2536,7 +2536,7 @@ public static Game ToEntity(this UpdateGameDto game, int id)
 ```
 
 - It's also called **`ToEntity`**, an **overload** of the one for `CreateGameDto`. Since `this` extends a different type (`UpdateGameDto` instead of `CreateGameDto`), C# picks the right one based on the DTO it's called on: `newGame.ToEntity()` vs `updatedGame.ToEntity(id)`.
-- It receives an extra **`int id`** parameter: `UpdateGameDto` has no `Id` (the id comes from the **route**, `/games/{id}`), but the entity needs it to know **which game** is being updated.
+- It receives an extra **`int id`** parameter: `UpdateGameDto` doesn't come with an `Id` (the id comes from the **route**, `/games/{id}`), but the returned entity should have one, because the client specified that it wants to **replace a very specific game**, the one with that id. So `Id = id` sets it on the new entity.
 - Extension methods can take more parameters after the `this` one; they're passed normally in the call.
 
 Finally, the `PUT` endpoint uses the context:
