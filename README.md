@@ -2673,6 +2673,12 @@ With every endpoint (`GET /games`, `GET /games/{id}`, `POST`, `PUT` and `DELETE`
 - All the data now comes from, and is **persisted** in, the **SQLite database**, so it survives app restarts.
 - The **concurrency** concern of the shared static list (see [Concurrency](#concurrency)) goes away too: each request gets its own **scoped** `DbContext`, and the database handles concurrent access.
 
+With that, the API is completely moved to a REST API that's ready to interact with a **database**, both for **querying** entities and for **creating, updating and deleting** them.
+
+## Asynchronous programming
+
+There's one more concept to learn and apply to the REST API: the **asynchronous programming model**, and why it's so important.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
