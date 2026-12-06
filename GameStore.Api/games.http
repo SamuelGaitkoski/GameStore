@@ -1,7 +1,7 @@
 GET http://localhost:5277/games
 
 ###
-GET http://localhost:5277/games/1
+GET http://localhost:5277/games/3
 
 ###
 POST http://localhost:5277/games
@@ -15,15 +15,15 @@ Content-Type: application/json
 }
 
 ###
-PUT http://localhost:5277/games/5
+PUT http://localhost:5277/games/3
 Content-Type: application/json
 
 {
     "name": "Street Fighter II Turbo",
     "genreId": 1,
-    "price": 9.99,
-    "releaseDate": "1992-07-15"
+    "price": 19.99,
+    "releaseDate": "1991-02-01"
 }
 
 ###
-DELETE http://localhost:5277/games/2
+DELETE http://localhost:5277/games/4
