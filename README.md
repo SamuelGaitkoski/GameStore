@@ -2995,11 +2995,18 @@ Response:
 
 The last part of the course integrates this REST API with an actual **client application**: **GameStore.Frontend**, a very simple **Blazor** app with **server-side rendering**, nothing fancy. It lives in its own repository: [GameStore.Frontend](https://github.com/SamuelGaitkoski/GameStore.Frontend).
 
-The frontend doesn't need to be coded as part of this course. All that's needed is to **configure it to talk to the API**: its `appsettings.json` has a section where the **URL of the backend** goes. Running locally, that's:
+The frontend doesn't need to be coded as part of this course: it's the source code of the [Blazor Full Course For Beginners](https://www.youtube.com/watch?v=RBVIclt4sOo&list=PLeD0-5Hw0ZJ8U7NmCqObexO-mnuts2vi1&index=4) video. All that's needed is to **configure it to talk to the API**: its `appsettings.json` has a **`GameStoreApiUrl`** setting where the **URL of the backend** goes, the API's `http` launch profile URL:
 
+```json
+"GameStoreApiUrl":"http://localhost:5277"
 ```
-http://localhost:5277
-```
+
+To use them together:
+
+1. Run the **API** (this repo), on `http://localhost:5277`.
+2. Run the **frontend**, on `http://localhost:5002`, and open it in the browser.
+
+The frontend uses the endpoints built in this course: `GET /games` for the catalog, `GET /games/{id}`, `POST /games` and `PUT /games/{id}` for the create/edit form, `DELETE /games/{id}` for the delete button, and `GET /genres` for the genre dropdown. The frontend's own [README](https://github.com/SamuelGaitkoski/GameStore.Frontend#readme) explains how it works.
 
 ## What this course covers
 
