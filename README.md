@@ -2519,6 +2519,26 @@ public record class UpdateGameDto(
 - It matches what `GET /games/{id}` returns (`GameDetailsDto` has `GenreId`), so a client can load a game, change it, and send it back.
 - The `PUT` request body in `games.http` now sends `"genreId": 1` instead of `"genre": "Fighting"`.
 
+Then `GameMapping` gets a new method to map an **`UpdateGameDto`** into a **`Game` entity**:
+
+```csharp
+public static Game ToEntity(this UpdateGameDto game, int id)
+{
+    return new Game()
+    {
+        Id = id,
+        Name = game.Name,
+        GenreId = game.GenreId,
+        Price = game.Price,
+        ReleaseDate = game.ReleaseDate
+    };
+}
+```
+
+- It's also called **`ToEntity`**, an **overload** of the one for `CreateGameDto`. Since `this` extends a different type (`UpdateGameDto` instead of `CreateGameDto`), C# picks the right one based on the DTO it's called on: `newGame.ToEntity()` vs `updatedGame.ToEntity(id)`.
+- It receives an extra **`int id`** parameter: `UpdateGameDto` has no `Id` (the id comes from the **route**, `/games/{id}`), but the entity needs it to know **which game** is being updated.
+- Extension methods can take more parameters after the `this` one; they're passed normally in the call.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
