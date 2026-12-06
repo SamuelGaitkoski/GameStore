@@ -20,7 +20,7 @@ Content-Type: application/json
 
 {
     "name": "Street Fighter II Turbo",
-    "genre": "Fighting",
+    "genreId": 1,
     "price": 9.99,
     "releaseDate": "1992-07-15"
 }
