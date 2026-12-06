@@ -2586,6 +2586,7 @@ group.MapGet("/", (GameStoreContext dbContext) =>
 
 - **`dbContext.Games`** is the `DbSet<Game>`, which represents all the rows of the `Games` table. It's an `IQueryable<Game>`: a query that hasn't run yet.
 - **`.Select(...)`** is a **projection**: it maps each element into something else, here each `Game` entity into a `GameSummaryDto`, using the `ToGameSummaryDto` mapping. The result is the list of DTOs, so no entity is returned to the client.
+- For every game, the response has the **genre as a string** (its name), not the genre id. That's what the client expects for a **summary view** of all the available games, like a list or table where the genre is just displayed. (`GET /games/{id}` returns the genre id instead, for editing one game.)
 - The query runs when the response is **serialized to JSON**, which goes through the results.
 
 **This isn't enough yet.** `ToGameSummaryDto` reads `game.Genre!.Name`, but the query only loads the `Games` table, so **`game.Genre` is `null`** for every game. Calling `GET /games` fails with a `NullReferenceException` (from `GameMapping.ToGameSummaryDto`) and a `500` response. The `Genre` of each game has to be loaded along with it.
