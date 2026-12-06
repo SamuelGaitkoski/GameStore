@@ -2614,6 +2614,21 @@ group.MapGet("/", (GameStoreContext dbContext) =>
 
 - `Include` is an extension method from EF Core, so `GamesEndpoints.cs` needs **`using Microsoft.EntityFrameworkCore;`**.
 
+#### Skipping change tracking with `AsNoTracking`
+
+```csharp
+group.MapGet("/", (GameStoreContext dbContext) =>
+    dbContext.Games
+             .Include(game => game.Genre)
+             .Select(game => game.ToGameSummaryDto())
+             .AsNoTracking());
+```
+
+- By default, EF Core keeps track of **every entity it pulls out** of the database (**change tracking**), so it can detect changes later and save them with `SaveChanges`.
+- Here, that's **wasted resources**, especially with many games: the results are returned to the client **right away**, in a single operation, and **no updates** are made to them.
+- **`.AsNoTracking()`** tells EF Core that it **doesn't need to track** the returned entities: they're just sent back to the client **as is**. This **improves the performance** of the query.
+- It's a very good optimization to **always** use in **read-only** queries like this one.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
