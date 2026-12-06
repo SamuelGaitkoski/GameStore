@@ -2471,6 +2471,37 @@ return Results.CreatedAtRoute(
 { "id": 3, "name": "Final Fantasy XIV", "genreId": 2, "price": 59.99, "releaseDate": "2010-09-30" }
 ```
 
+#### The genre lookup isn't needed anymore
+
+Since `POST` now returns a `GameDetailsDto`, which has only the **genre id** and not the genre as an actual object, this line is removed from the endpoint:
+
+```csharp
+game.Genre = dbContext.Genres.Find(newGame.GenreId);
+```
+
+- It was only there because the **mapping to `GameSummaryDto`** needed `game.Genre.Name` for the response.
+- To **save** the game, `GenreId` (set by `ToEntity`) is enough: EF Core writes it as the **foreign key** in the `Games` table, which is what links the game to its genre. The `Genre` navigation property doesn't have to be populated.
+- One less query to the database on every `POST`.
+
+The endpoint now:
+
+```csharp
+group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
+{
+    Game game = newGame.ToEntity();
+
+    dbContext.Games.Add(game);
+    dbContext.SaveChanges();
+
+    return Results.CreatedAtRoute(
+        GetGameEndpointName,
+        new { id = game.Id },
+        game.ToGameDetailsDto());
+});
+```
+
+A `genreId` that doesn't exist still fails with a `500`, but now for a different reason: there's no `NullReferenceException` anymore, and instead `SaveChanges` fails because the database rejects the `INSERT` with a **`FOREIGN KEY constraint failed`** error.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
