@@ -2991,6 +2991,16 @@ Response:
 ]
 ```
 
+## Frontend integration
+
+The last part of the course integrates this REST API with an actual **client application**: **GameStore.Frontend**, a very simple **Blazor** app with **server-side rendering**, nothing fancy. It lives in its own repository: [GameStore.Frontend](https://github.com/SamuelGaitkoski/GameStore.Frontend).
+
+The frontend doesn't need to be coded as part of this course. All that's needed is to **configure it to talk to the API**: its `appsettings.json` has a section where the **URL of the backend** goes. Running locally, that's:
+
+```
+http://localhost:5277
+```
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
