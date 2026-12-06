@@ -2666,6 +2666,13 @@ if (game is not null)
 
 The endpoint still returns **`204 No Content`**, even if no game has that id: deleting something that doesn't exist leaves the same end result (the game isn't there), so `DELETE` stays **idempotent**.
 
+### Removing the in-memory list of games
+
+With every endpoint (`GET /games`, `GET /games/{id}`, `POST`, `PUT` and `DELETE`) now using `GameStoreContext`, the API no longer needs any **in-memory list of games**, so the entire `games` list (and its 3 hardcoded games) is removed from `GamesEndpoints.cs`.
+
+- All the data now comes from, and is **persisted** in, the **SQLite database**, so it survives app restarts.
+- The **concurrency** concern of the shared static list (see [Concurrency](#concurrency)) goes away too: each request gets its own **scoped** `DbContext`, and the database handles concurrent access.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
