@@ -2539,6 +2539,38 @@ public static Game ToEntity(this UpdateGameDto game, int id)
 - It receives an extra **`int id`** parameter: `UpdateGameDto` has no `Id` (the id comes from the **route**, `/games/{id}`), but the entity needs it to know **which game** is being updated.
 - Extension methods can take more parameters after the `this` one; they're passed normally in the call.
 
+Finally, the `PUT` endpoint uses the context:
+
+```csharp
+group.MapPut("/{id}", (int id, UpdateGameDto updatedGame, GameStoreContext dbContext) =>
+{
+    var existingGame = dbContext.Games.Find(id);
+
+    if (existingGame is null)
+    {
+        return Results.NotFound();
+    }
+
+    dbContext.Entry(existingGame)
+             .CurrentValues
+             .SetValues(updatedGame.ToEntity(id));
+
+    dbContext.SaveChanges();
+
+    return Results.NoContent();
+});
+```
+
+- **`GameStoreContext dbContext`** is injected as a new parameter, as in `POST` and `GET /games/{id}`.
+- **`dbContext.Games.Find(id)`** loads the existing game. If it doesn't exist, the endpoint returns **`404 Not Found`**.
+- **`dbContext.Entry(existingGame)`** gets EF Core's **tracking information** for that entity (an `EntityEntry`).
+- **`.CurrentValues`** are the entity's current property values, as tracked by the context.
+- **`.SetValues(updatedGame.ToEntity(id))`** copies the values of the new entity (built from the DTO with the `ToEntity(id)` mapping) **onto the tracked entity**, property by property. EF Core compares them with the original values and marks **only the properties that actually changed** as *Modified*.
+- **`dbContext.SaveChanges()`** translates those changes into an **`UPDATE`** statement on the `Games` table. If nothing changed, no `UPDATE` is sent.
+- The endpoint returns **`204 No Content`**, as before.
+
+`SetValues` updates the entity the context is **already tracking**, instead of attaching a second `Game` instance with the same id (which EF Core wouldn't allow, since `Find` is already tracking one).
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
