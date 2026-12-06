@@ -2743,6 +2743,58 @@ Technically, while a request waits for the database (an **I/O operation**), the 
 - **Improved scalability:** the app can handle **more requests and users simultaneously**, without getting bogged down waiting for **I/O operations** (like database calls) to complete.
 - **Simplified code:** asynchronous code is simple to write with **`Task` objects** and the **`async` and `await` keywords**, a simple and intuitive way of writing it, as opposed to dealing with **threads and callbacks** directly.
 
+### Making the endpoints asynchronous
+
+#### `GET /games` with `ToListAsync`
+
+The way the endpoint talks to the `DbContext` changes: instead of just returning the games, it gets back a **`Task`** that can be **awaited** until the operation actually completes. That way ASP.NET Core **doesn't have to block** on the operation until it's done.
+
+**Anything that goes out of the process** (the database, the file system, the network) should return a `Task` that can be awaited, and **resumed later** when the operation completes.
+
+```csharp
+group.MapGet("/", async (GameStoreContext dbContext) =>
+    await dbContext.Games
+                   .Include(game => game.Genre)
+                   .Select(game => game.ToGameSummaryDto())
+                   .AsNoTracking()
+                   .ToListAsync());
+```
+
+- **`.ToListAsync()`** runs the query and turns the results into a list **asynchronously**. It doesn't return a `List<GameSummaryDto>`, it returns a **`Task<List<GameSummaryDto>>`**, so the runtime can wait for that task and **resume** when the games actually come back from the database.
+- **The `Async` suffix convention:** methods that return a `Task` (that will contain the result) instead of the actual object are named with the **`Async` suffix** (`ToListAsync`, `FindAsync`, `SaveChangesAsync`). Many libraries follow it.
+  - Prefer the **asynchronous versions** of methods when calling these kinds of APIs.
+  - Use the **same convention** when writing your own asynchronous methods.
+- **`async` and `await`:** the lambda is marked **`async`**, and **`await`** goes before `dbContext.Games`. This clearly signals to the compiler that the code runs **asynchronously** and has to **await the task** to complete before returning the data to the client.
+  - In this one-liner it may not be strictly necessary (returning the `Task` directly would also work, since ASP.NET Core awaits it), but `async`/`await` is used anyway, for **convention** and to keep things **safe and simple to understand**.
+
+#### The other endpoints
+
+The same convention applies to all the other endpoints, so every database operation runs asynchronously. Each lambda is marked `async`, and each synchronous call is replaced by its `Async` version with `await`:
+
+| Endpoint | Before | After |
+| --- | --- | --- |
+| `GET /games/{id}` | `dbContext.Games.Find(id)` | `await dbContext.Games.FindAsync(id)` |
+| `POST /games` | `dbContext.SaveChanges()` | `await dbContext.SaveChangesAsync()` |
+| `PUT /games/{id}` | `dbContext.Games.Find(id)` and `dbContext.SaveChanges()` | `await dbContext.Games.FindAsync(id)` and `await dbContext.SaveChangesAsync()` |
+| `DELETE /games/{id}` | `.ExecuteDelete()` | `await ....ExecuteDeleteAsync()` |
+
+For example, `GET /games/{id}`:
+
+```csharp
+group.MapGet("/{id}", async (int id, GameStoreContext dbContext) =>
+{
+    Game? game = await dbContext.Games.FindAsync(id);
+
+    return game is null ?
+        Results.NotFound() : Results.Ok(game.ToGameDetailsDto());
+})
+.WithName(GetGameEndpointName);
+```
+
+- **`dbContext.Games.Add(game)`** stays synchronous: it only starts **tracking** the entity in memory and doesn't go to the database. The database is only hit by `SaveChangesAsync()`.
+- **`Entry(...).CurrentValues.SetValues(...)`** also stays synchronous, for the same reason: it only changes tracked values in memory.
+
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
