@@ -2896,6 +2896,98 @@ await app.MigrateDbAsync();
 
 
 
+## Genres endpoint
+
+The API can fully interact with **games**, but not with **genres**. It doesn't need an entire set of CRUD endpoints for genres, but it does need to be able to **query** them: the client has UI elements (like a genre **dropdown** when creating or editing a game) that need the list of genres, with their ids.
+
+Applying everything so far, a new endpoint takes only a few small pieces.
+
+### `GenreDto`
+
+`Dtos/GenreDto.cs`, the contract for a genre sent to the client:
+
+```csharp
+namespace GameStore.Api.Dtos;
+
+public record class GenreDto(int Id, string Name);
+```
+
+### `GenreMapping`
+
+`Mapping/GenreMapping.cs`, an extension method that maps a `Genre` entity into a `GenreDto`:
+
+```csharp
+public static class GenreMapping
+{
+    public static GenreDto ToDto(this Genre genre)
+    {
+        return new GenreDto(genre.Id, genre.Name);
+    }
+}
+```
+
+It's named `ToDto` since there's only one genre DTO. It doesn't clash with any game mapping: it extends a different type (`Genre`).
+
+### `GenresEndpoints`
+
+`Endpoints/GenresEndpoints.cs`, with its own **route group** and a single `GET /genres` endpoint:
+
+```csharp
+public static class GenresEndpoints
+{
+    public static RouteGroupBuilder MapGenresEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("genres");
+
+        // GET /genres
+        group.MapGet("/", async (GameStoreContext dbContext) =>
+            await dbContext.Genres
+                           .Select(genre => genre.ToDto())
+                           .AsNoTracking()
+                           .ToListAsync());
+
+        return group;
+    }
+}
+```
+
+Everything here was already used for games:
+
+- **Extension method** on `WebApplication` and a **route group** (`/genres`).
+- **`GameStoreContext` injected** via DI as a parameter.
+- **`Select`** projection into DTOs, so no entity is returned to the client.
+- **`AsNoTracking`**, since it's a read-only query.
+- **`async`/`await`** with **`ToListAsync`**.
+
+There's no `Include`, since `Genre` has no navigation properties to load, and no `WithParameterValidation`, since nothing is received from the client.
+
+### Registering it in `Program.cs`
+
+```csharp
+app.MapGamesEndpoints();
+app.MapGenresEndpoints();
+```
+
+### Trying it out (`genres.http`)
+
+A new `genres.http` file with the request:
+
+```http
+GET http://localhost:5277/genres
+```
+
+Response:
+
+```json
+[
+  { "id": 1, "name": "Fighting" },
+  { "id": 2, "name": "Roleplaying" },
+  { "id": 3, "name": "Sports" },
+  { "id": 4, "name": "Racing" },
+  { "id": 5, "name": "Kids and Family" }
+]
+```
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
