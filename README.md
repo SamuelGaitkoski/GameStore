@@ -2778,7 +2778,7 @@ The same convention applies to all the other endpoints, so every database operat
 | `PUT /games/{id}` | `dbContext.Games.Find(id)` and `dbContext.SaveChanges()` | `await dbContext.Games.FindAsync(id)` and `await dbContext.SaveChangesAsync()` |
 | `DELETE /games/{id}` | `.ExecuteDelete()` | `await ....ExecuteDeleteAsync()` |
 
-For example, `GET /games/{id}`:
+##### `GET /games/{id}`
 
 ```csharp
 group.MapGet("/{id}", async (int id, GameStoreContext dbContext) =>
@@ -2791,11 +2791,74 @@ group.MapGet("/{id}", async (int id, GameStoreContext dbContext) =>
 .WithName(GetGameEndpointName);
 ```
 
-- The lambda gets **`async`**, so it's an asynchronous operation, and **every operation that goes outside the process** has to be awaited. In `GET /games/{id}`, that's the line that finds the game.
-- Just adding `await` before `dbContext.Games.Find(id)` doesn't work: **`Find` isn't awaitable**, it returns a plain `Game?`, so the compiler reports an error. It has to become **`FindAsync`**, which returns an awaitable (a `ValueTask<Game?>`).
+- The lambda gets **`async`**, so it's an asynchronous operation, and **every operation that goes outside the process** has to be awaited. Here, that's the line that finds the game.
+- Just adding `await` before `dbContext.Games.Find(id)` doesn't work: **`Find` isn't awaitable**, it returns a plain `Game?`, so the compiler reports an error. It has to become **`FindAsync`**, which returns an awaitable (a `ValueTask<Game?>`, a lighter kind of `Task` that's awaited the same way).
 - Just like in `GET /games`, ASP.NET Core **starts a task** to find the game and **comes back to it** when the game is actually retrieved from the database.
-- **`dbContext.Games.Add(game)`** stays synchronous: it only starts **tracking** the entity in memory and doesn't go to the database. The database is only hit by `SaveChangesAsync()`.
-- **`Entry(...).CurrentValues.SetValues(...)`** also stays synchronous, for the same reason: it only changes tracked values in memory.
+
+##### `POST /games`
+
+```csharp
+group.MapPost("/", async (CreateGameDto newGame, GameStoreContext dbContext) =>
+{
+    Game game = newGame.ToEntity();
+
+    dbContext.Games.Add(game);
+    await dbContext.SaveChangesAsync();
+
+    return Results.CreatedAtRoute(
+        GetGameEndpointName,
+        new { id = game.Id },
+        game.ToGameDetailsDto());
+});
+```
+
+- The lambda gets **`async`**, so it's now an asynchronous operation.
+- The only operation to await is **saving the changes**: **`SaveChangesAsync()`** is the **only call that goes outside the process**, sending the `INSERT` to the database.
+- **`dbContext.Games.Add(game)`** stays synchronous: it only starts **tracking** the new entity **in memory** and doesn't touch the database.
+- EF Core also has an **`AddAsync`** method, but it isn't needed here. It only exists for special **key generation** cases (value generators that need to go to the database, like SQL Server's HiLo), which SQLite doesn't use, so plain **`Add`** is the right choice.
+
+##### `PUT /games/{id}`
+
+```csharp
+group.MapPut("/{id}", async (int id, UpdateGameDto updatedGame, GameStoreContext dbContext) =>
+{
+    var existingGame = await dbContext.Games.FindAsync(id);
+
+    if (existingGame is null)
+    {
+        return Results.NotFound();
+    }
+
+    dbContext.Entry(existingGame)
+             .CurrentValues
+             .SetValues(updatedGame.ToEntity(id));
+
+    await dbContext.SaveChangesAsync();
+
+    return Results.NoContent();
+});
+```
+
+- The lambda gets **`async`**, and there are **two** operations that go outside the process, so both are awaited:
+  - **`FindAsync(id)`** loads the existing game from the database.
+  - **`SaveChangesAsync()`** sends the `UPDATE` to the database.
+- **`Entry(...).CurrentValues.SetValues(...)`** stays synchronous: it only changes the **tracked values in memory**, without going to the database.
+
+##### `DELETE /games/{id}`
+
+```csharp
+group.MapDelete("/{id}", async (int id, GameStoreContext dbContext) =>
+{
+    await dbContext.Games
+                   .Where(game => game.Id == id)
+                   .ExecuteDeleteAsync();
+
+    return Results.NoContent();
+});
+```
+
+- The lambda gets **`async`**, and the batch delete becomes **`ExecuteDeleteAsync()`**, which is awaited because it sends the `DELETE` straight to the database.
+- **`Where(...)`** stays as it is: it only **builds the query**, it doesn't run anything. The query runs when `ExecuteDeleteAsync()` is called.
 
 
 ## What this course covers
