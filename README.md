@@ -2679,6 +2679,70 @@ With that, the API is completely moved to a REST API that's ready to interact wi
 
 There's one more concept to learn and apply to the REST API: the **asynchronous programming model**, and why it's so important.
 
+### The breakfast analogy
+
+To understand asynchronous programming, think about a common scenario: **making breakfast**.
+
+**Synchronous way (about 30 minutes):**
+
+1. Heat the pan for a few minutes.
+2. When it's ready, fry some eggs.
+3. After the eggs are ready, bring up the toaster and toast the bread.
+4. When the bread is ready, add jam or peanut butter on it.
+5. Finally, pour some orange juice.
+
+**Asynchronous way (about 15 minutes):**
+
+1. Start heating the pan.
+2. **While that happens**, start toasting the bread.
+3. **While those two happen**, pour the orange juice.
+4. When the pan is ready, go back to it and fry the eggs.
+5. When the bread is toasted, go back to it and add the jam or peanut butter.
+
+```
+Synchronous (30 min)          Asynchronous (15 min)
+
+Heat pan                      Heat pan  +  Toast bread  +  Pour juice
+   ↓                             ↓              ↓
+Fry eggs                      Fry eggs  +  Add jam
+   ↓
+Toast bread
+   ↓
+Add jam
+   ↓
+Pour juice
+```
+
+- The first approach is **synchronous**: a new task doesn't start until the previous one is **completed**.
+- The second approach is **asynchronous**: instead of waiting for a task to complete before starting the next one, you **start as many tasks as you can**, and turn your attention to each task **when it's ready**, to continue with its next step.
+
+Breakfast is done in much less time, and the rest of the time can be spent enjoying it.
+
+### Asynchronous programming in ASP.NET Core
+
+ASP.NET Core apps can work the same way. The **Kestrel web server** is the cook:
+
+```
+Clients ──▶ Web server ──async──▶ Endpoint ──async──▶ DbContext ──async──▶ Database
+        ◀──            ◀───────            ◀───────             ◀───────
+```
+
+1. A client sends a request to the web server.
+2. The endpoint starts handling the request **asynchronously**, so the web server is **immediately free** to start handling the **next request**.
+3. The endpoint starts an asynchronous call to the `DbContext`, and the `DbContext` requests the data **asynchronously** from the database. Meanwhile, the web server is already serving other requests, also asynchronously.
+4. When the database eventually returns the data, the `DbContext` **resumes** its work and sends the data back to the endpoint.
+5. The endpoint transforms the entities into DTOs and sends them back to the web server, which responds to the original client request.
+
+The app keeps starting other tasks asynchronously and resuming work whenever it's needed.
+
+Technically, while a request waits for the database (an **I/O operation**), the **thread** that was handling it isn't blocked doing nothing: it goes back to the **thread pool** and can serve other requests. When the data arrives, the work continues on an available thread. A single request isn't necessarily faster; the gain is that the server can handle **many more requests at the same time** with the same threads.
+
+### Benefits of the asynchronous programming model
+
+- **Improved performance:** avoids **blocking callers**, freeing them up for other tasks. This also results in better overall **responsiveness**.
+- **Improved scalability:** the app can handle **more requests and users simultaneously**, without getting bogged down waiting for **I/O operations** (like database calls) to complete.
+- **Simplified code:** asynchronous code is simple to write with **`Task` objects** and the **`async` and `await` keywords**, a simple and intuitive way of writing it, as opposed to dealing with **threads and callbacks** directly.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
