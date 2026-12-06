@@ -2563,11 +2563,14 @@ group.MapPut("/{id}", (int id, UpdateGameDto updatedGame, GameStoreContext dbCon
 
 - **`GameStoreContext dbContext`** is injected as a new parameter, as in `POST` and `GET /games/{id}`.
 - **`dbContext.Games.Find(id)`** loads the existing game. If it doesn't exist, the endpoint returns **`404 Not Found`**.
-- **`dbContext.Entry(existingGame)`** gets EF Core's **tracking information** for that entity (an `EntityEntry`).
+- After making sure there's an existing game, the goal is to **locate its entry inside the context** and **replace its values** with the brand new entity built from the DTO.
+- **`dbContext.Entry(existingGame)`** locates the **current entry** of that entity inside the context: EF Core's **tracking information** for it (an `EntityEntry`).
 - **`.CurrentValues`** are the entity's current property values, as tracked by the context.
 - **`.SetValues(updatedGame.ToEntity(id))`** copies the values of the new entity (built from the DTO with the `ToEntity(id)` mapping) **onto the tracked entity**, property by property. EF Core compares them with the original values and marks **only the properties that actually changed** as *Modified*.
 - **`dbContext.SaveChanges()`** translates those changes into an **`UPDATE`** statement on the `Games` table. If nothing changed, no `UPDATE` is sent.
 - The endpoint returns **`204 No Content`**, as before.
+
+So with that one line, the existing entity's values are **replaced** with the values of the brand new entity that comes from the DTO. Strictly, `existingGame` stays the same object: `SetValues` **copies the new values into it**, it doesn't swap the object. `SaveChanges()` then makes sure the changes are **sent to the database**.
 
 `SetValues` updates the entity the context is **already tracking**, instead of attaching a second `Game` instance with the same id (which EF Core wouldn't allow, since `Find` is already tracking one).
 
