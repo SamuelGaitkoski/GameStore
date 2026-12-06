@@ -2590,6 +2590,30 @@ group.MapGet("/", (GameStoreContext dbContext) =>
 
 **This isn't enough yet.** `ToGameSummaryDto` reads `game.Genre!.Name`, but the query only loads the `Games` table, so **`game.Genre` is `null`** for every game. Calling `GET /games` fails with a `NullReferenceException` (from `GameMapping.ToGameSummaryDto`) and a `500` response. The `Genre` of each game has to be loaded along with it.
 
+#### Loading the genre with `Include`
+
+To load each game's `Genre` along with it, the query uses **`Include`**:
+
+```csharp
+group.MapGet("/", (GameStoreContext dbContext) =>
+    dbContext.Games
+             .Include(game => game.Genre)
+             .Select(game => game.ToGameSummaryDto()));
+```
+
+- Without it, the query only pulls the **games**, not the **attached genre**, so `game.Genre` comes **empty** (`null`) and the mapping can't read the genre's name.
+- **`.Include(game => game.Genre)`** tells EF Core to also load the related `Genre` of every game, in the **same query** (a SQL `JOIN` between `Games` and `Genres`). This is called **eager loading**.
+- Now `ToGameSummaryDto` can pull out `game.Genre!.Name`, and the response has the genre as a string:
+
+  ```json
+  [
+    { "id": 1, "name": "Minecraft", "genre": "Kids and Family", "price": 19.99, "releaseDate": "2011-11-18" },
+    { "id": 4, "name": "Final Fantasy XIV", "genre": "Roleplaying", "price": 59.99, "releaseDate": "2010-09-30" }
+  ]
+  ```
+
+- `Include` is an extension method from EF Core, so `GamesEndpoints.cs` needs **`using Microsoft.EntityFrameworkCore;`**.
+
 ## What this course covers
 
 - Creating ASP.NET Core apps
